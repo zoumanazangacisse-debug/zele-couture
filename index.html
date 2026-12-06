@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZELE COUTURE">
+<meta name="theme-color" content="#12100e">
+<link id="appleTouchIcon" rel="apple-touch-icon" href="">
+<link id="pwaManifest" rel="manifest" href="">
+<title>ZELE COUTURE – Gestion d'Atelier</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --surface: #ffffff;
+    --surface-2: #f1efe9;
+    --sidebar: #12100e;
+    --sidebar-card: #1c1916;
+    --border: #e5e1d8;
+    --text: #181615;
+    --muted: #6e685f;
+    --gold: #c9a84c;
+    --gold-dark: #a8862d;
+    --gold-soft: #fbf6e8;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --info: #1d4ed8;
+    --info-bg: #dbeafe;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(18, 16, 14, 0.05);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 13.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+  /* ── LOGIN SCREEN ── */
+  #loginScreen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, #231f1b 0%, #12100e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 1rem;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  }
+
+  .login-logo {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #12100e;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .login-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text);
+    letter-spacing: 0.08em;
+  }
+
+  .login-sub {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4px;
+    margin-bottom: 1.75rem;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
+  }
+
+  .btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-gold { background: linear-gradient(135deg, #d4b254 0%, #b58f30 100%); color: #12100e; }
+  .btn-gold:hover { filter: brightness(1.06); }
+
+  .btn-dark { background: #12100e; color: #ffffff; }
+  .btn-dark:hover { background: #292521; }
+
+  .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--surface-2); }
+
+  .btn-whatsapp { background: var(--success-bg); border: 1px solid #bbf7d0; color: var(--success); }
+  .btn-whatsapp:hover { background: var(--success); color: #fff; }
+
+  .btn-danger { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger); }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin: 1.25rem 0;
+  }
+  .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border); }
+  .divider:not(:empty)::before { margin-right: 0.75rem; }
+  .divider:not(:empty)::after { margin-left: 0.75rem; }
+
+  /* ── APP SHELL ── */
+  #appLayout { display: none; min-height: 100vh; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    background: var(--sidebar);
+    color: #d6d0c4;
+    padding: 1.25rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(201, 168, 76, 0.15);
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.5rem 0.5rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 0.75rem;
+  }
+
+  .brand-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #12100e;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+
+  .brand-loc {
+    font-size: 10.5px;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #7c7469;
+    text-transform: uppercase;
+    padding: 0.9rem 0.75rem 0.4rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #b8b0a4;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    margin-bottom: 3px;
+  }
+  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav-item.active {
+    color: #12100e;
+    background: linear-gradient(135deg, #e2c164 0%, #c9a84c 100%);
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(201, 168, 76, 0.25);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  .sidebar-box {
+    padding: 0.9rem 1rem;
+    background: var(--sidebar-card);
+    border: 1px solid rgba(201, 168, 76, 0.25);
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+  }
+
+  /* ── MAIN AREA & TOPBAR ── */
+  .main-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .greeting-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .greeting-sub { font-size: 11.5px; color: var(--muted); }
+
+  .header-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .pill-online { background: var(--success-bg); border-color: #bbf7d0; color: var(--success); font-weight: 600; }
+  .pill-gold { background: var(--gold-soft); border-color: #ead79c; color: var(--gold-dark); font-weight: 600; }
+
+  main { padding: 1.75rem 2rem; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .page-title { font-size: 1.5rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .page-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.highlight {
+    background: linear-gradient(135deg, #1b1815 0%, #2a241d 100%);
+    color: #fff;
+    border-color: var(--gold);
+  }
+  .kpi-card.highlight .kpi-label { color: #d6c594; }
+  .kpi-card.highlight .kpi-value { color: var(--gold); }
+  .kpi-card.highlight .kpi-sub { color: #b5ab9e; }
+
+  .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+  .kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; font-weight: 700; color: var(--text); }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+  /* ── SECTIONS & TABLES ── */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .section-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--surface-2);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #faf9f6; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .badge-en-cours { background: var(--gold-soft); color: var(--gold-dark); }
+  .badge-termine { background: var(--success-bg); color: var(--success); }
+
+  .amount-pos { color: var(--success); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .amount-neg { color: var(--danger); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .amount-neu { color: var(--text); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+  .progress-bar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 4px; width: 90px; }
+  .progress-fill { height: 100%; background: var(--gold); }
+
+  /* ── MODALS ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 16, 14, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+  .modal-head { padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.5rem; }
+  .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; padding: 1.5rem; }
+  .full { grid-column: 1 / -1; }
+  .modal-actions { padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--surface-2); display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* ── TOASTER ── */
+  #toaster { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: #12100e; color: #fff; padding: 0.75rem 1.25rem; border-radius: 8px; font-size: 12.5px; font-weight: 500; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); border-left: 4px solid var(--gold); }
+  .toast.success { border-left-color: var(--success); }
+  .toast.error { border-left-color: var(--danger); }
+
+
+  /* ── MOBILE BOTTOM NAV & RESPONSIVE ── */
+  #mobileNav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--sidebar);
+    border-top: 1px solid rgba(201, 168, 76, 0.25);
+    z-index: 900;
+    padding: 6px 4px;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .mob-item {
+    flex: 1;
+    min-width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 8px;
+    color: #b8b0a4;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mob-item.active {
+    background: linear-gradient(135deg, #e2c164 0%, #c9a84c 100%);
+    color: #12100e;
+    font-weight: 700;
+  }
+  .mob-icon { font-size: 15px; line-height: 1; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    aside { display: none; }
+    #mobileNav { display: flex; }
+    main { padding: 1.1rem 1rem 5.5rem; }
+    header { padding: 0.75rem 1rem; flex-wrap: wrap; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .kpi-value { font-size: 1.15rem; }
+    .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+    #page-dashboard > div[style*="grid-template-columns: 1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+    #toaster { bottom: 4.8rem; right: 1rem; left: 1rem; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">Z</div>
+    <div class="login-title">ZELE COUTURE</div>
+    <div class="login-sub">Kalaban Coura • Gestion d'Atelier &amp; Mesures</div>
+
+    <form onsubmit="event.preventDefault(); doLogin();">
+      <div style="margin-bottom: 1rem;">
+        <label class="field-label">Adresse Email</label>
+        <input type="email" id="loginEmail" placeholder="admin@zelecouture.com" required>
+      </div>
+      <div style="margin-bottom: 1.25rem;">
+        <label class="field-label">Mot de passe</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required>
+      </div>
+      <div id="loginError" style="display:none; color:var(--danger); font-size:12px; margin-bottom:1rem; text-align:center;"></div>
+      <button type="submit" id="btnLogin" class="btn btn-gold" style="width:100%;">
+        Connexion Supabase
+      </button>
+    </form>
+
+    <div class="divider">OU</div>
+
+    <button type="button" onclick="startDemoMode()" class="btn btn-outline" style="width:100%;">
+      Explorer en Mode Démo (hors-ligne)
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ APP SHELL ══════════ -->
+<div id="appLayout">
+  <div class="shell">
+    <!-- SIDEBAR -->
+    <aside>
+      <div class="sidebar-brand">
+        <div class="brand-circle">Z</div>
+        <div>
+          <div class="brand-title">ZELE COUTURE</div>
+          <div class="brand-loc">Kalaban Coura • Maison Couture</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Vue générale</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">◈ Tableau de bord</div>
+
+      <div class="nav-label">Production &amp; Clients</div>
+      <div class="nav-item" onclick="showPage('clients', this)">✦ Clients &amp; Mesures</div>
+      <div class="nav-item" onclick="showPage('commandes', this)">⊡ Commandes</div>
+      <div class="nav-item" onclick="showPage('paiements', this)">◎ Paiements</div>
+      <div class="nav-item" id="navTailleursItem" onclick="showPage('tailleurs', this)">🪪 Équipe &amp; Badges</div>
+      <div class="nav-item" id="navInterneItem" onclick="showPage('interne', this)">⚙ Gestion Interne</div>
+
+      <div class="nav-label" id="navFinanceLabel">Finance</div>
+      <div class="nav-item" id="navSalairesItem" onclick="showPage('salaires', this)">⊛ Salaires Tailleurs</div>
+      <div class="nav-item" id="navBilanItem" onclick="showPage('bilan', this)">◱ Bilan Hebdomadaire</div>
+
+      <div class="nav-label" id="navConfigLabel">Système</div>
+      <div class="nav-item" id="navConfigItem" onclick="showPage('config', this)">⚙ Configuration</div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-box" id="sidebarBeneficeBox">
+          <div style="font-size:10px; color:#b8b0a4; text-transform:uppercase; letter-spacing:0.08em;">Bénéfice Semaine</div>
+          <div id="sidebarBenefice" class="mono" style="font-size:1.15rem; font-weight:700; color:var(--gold); margin-top:4px;">0 XAF</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="logout()" style="width:100%; background:transparent; color:#d6d0c4; border-color:rgba(255,255,255,0.15);">Déconnexion</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrap">
+      <header>
+        <div>
+          <div class="greeting-title">Bonjour, <span id="greetingName">Mme Cissé Mariam Traoré</span> 👋</div>
+          <div class="greeting-sub">Atelier ZELE COUTURE • Kalaban Coura, Rue 355, Porte 105</div>
+        </div>
+        <div class="header-pills">
+          <span class="pill pill-online" id="statusPill">● En ligne</span>
+          <span class="pill pill-gold" id="userRoleBadge">Admin</span>
+          <span class="pill" id="headerDate">--</span>
+          <button class="btn btn-dark btn-sm" id="btnSync" onclick="syncData()">⟳ Synchroniser</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- DASHBOARD -->
+        <div id="page-dashboard" class="page active">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Tableau de bord</div>
+              <div class="page-sub" id="dashWeekLabel">Aperçu financier et activité de l'atelier</div>
+            </div>
+            <input type="week" id="weekFilter" onchange="refreshDashboard()" style="width:auto;">
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card highlight" id="kpiCardBenefice">
+              <div class="kpi-label">Bénéfice Net</div>
+              <div class="kpi-value" id="kpiBenefice">0 XAF</div>
+              <div class="kpi-sub">Recettes − Dépenses</div>
+            </div>
+            <div class="kpi-card" id="kpiCardRecette">
+              <div class="kpi-label">Recettes (Encaissé)</div>
+              <div class="kpi-value amount-pos" id="kpiRecette">0 XAF</div>
+              <div class="kpi-sub">Paiements de la semaine</div>
+            </div>
+            <div class="kpi-card" id="kpiCardDepenses">
+              <div class="kpi-label">Dépenses Totales</div>
+              <div class="kpi-value amount-neg" id="kpiDepenses">0 XAF</div>
+              <div class="kpi-sub">Salaires + Autres frais</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Commandes en cours</div>
+              <div class="kpi-value" id="kpiCommandes">0</div>
+              <div class="kpi-sub">En production</div>
+            </div>
+          </div>
+
+          
+          <!-- ALERTES RENDEZ-VOUS -->
+          <div class="section" id="dashAlertsSection" style="border-left: 4px solid var(--gold);">
+            <div class="section-head">
+              <span class="section-title">⏰ Alertes Rendez-vous &amp; Retards</span>
+              <span class="badge badge-en-cours" id="alertCountBadge">0 alerte(s)</span>
+            </div>
+            <div id="dashAlertsBody" style="padding: 1rem 1.25rem;"></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+            <div class="section">
+              <div class="section-head">
+                <span class="section-title">Dernières commandes</span>
+                <button class="btn btn-outline btn-sm" onclick="showPage('commandes')">Voir tout</button>
+              </div>
+              <div class="table-wrap" id="dashCommandes"></div>
+            </div>
+            <div class="section" id="dashPaiementsSection">
+              <div class="section-head">
+                <span class="section-title">Paiements récents</span>
+                <button class="btn btn-outline btn-sm" onclick="showPage('paiements')">Voir tout</button>
+              </div>
+              <div class="table-wrap" id="dashPaiements"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLIENTS & MESURES -->
+        <div id="page-clients" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Clients &amp; Mesures</div>
+              <div class="page-sub">Fiches mensurations et numéros WhatsApp</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input type="text" id="searchClients" placeholder="Rechercher nom ou tél..." oninput="renderClients()" style="width:220px;">
+              <button class="btn btn-gold" onclick="openModal('modalClient')">+ Nouveau Client</button>
+            </div>
+          </div>
+          <div class="section">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>WhatsApp</th>
+                    <th>Épaule</th>
+                    <th>Poitrine</th>
+                    <th>Taille</th>
+                    <th>Hanches</th>
+                    <th>Long. Bras</th>
+                    <th>Long. Totale</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="clientsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMMANDES -->
+        <div id="page-commandes" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Commandes</div>
+              <div class="page-sub">Suivi des tenues, reçus PDF et notifications WhatsApp</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input type="text" id="searchCommandes" placeholder="Rechercher un client..." oninput="renderCommandes()" style="width:220px;">
+              <button class="btn btn-gold" onclick="openModal('modalCommande')">+ Nouvelle Commande</button>
+            </div>
+          </div>
+          <div class="section">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th>Modèle</th>
+                    <th>Prix Total</th>
+                    <th>Payé</th>
+                    <th>Reste</th>
+                    <th>Étape Atelier</th>
+                    <th>Actions &amp; WhatsApp</th>
+                  </tr>
+                </thead>
+                <tbody id="commandesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAIEMENTS -->
+        <div id="page-paiements" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Paiements</div>
+              <div class="page-sub">Historique des encaissements et envoi de reçus</div>
+            </div>
+            <button class="btn btn-gold" onclick="openModal('modalPaiement')">+ Enregistrer un Paiement</button>
+          </div>
+          <div class="section">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Référence</th>
+                    <th>Commande</th>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Montant</th>
+                    <th>Note</th>
+                    <th>Reçu WhatsApp</th>
+                  </tr>
+                </thead>
+                <tbody id="paiementsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        
+        <!-- ÉQUIPE & BADGES TAILLEURS -->
+        <div id="page-tailleurs" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Équipe &amp; Badges Tailleurs</div>
+              <div class="page-sub">Coordonnées, photos, matricules et génération de cartes professionnelles (ID Card PDF)</div>
+            </div>
+            <button class="btn btn-gold" onclick="openTailleurModal()">+ Ajouter un Tailleur</button>
+          </div>
+          <div class="section">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Photo</th>
+                    <th>Matricule</th>
+                    <th>Nom Officiel</th>
+                    <th>Spécialité</th>
+                    <th>WhatsApp</th>
+                    <th>Actions &amp; ID Card</th>
+                  </tr>
+                </thead>
+                <tbody id="tailleursBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- GESTION INTERNE -->
+        <div id="page-interne" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Gestion Interne</div>
+              <div class="page-sub">Frais tailleurs et dépenses de production</div>
+            </div>
+            <button class="btn btn-gold" onclick="openModal('modalInterne')">+ Ajouter une Dépense</button>
+          </div>
+          <div class="section">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Commande</th>
+                    <th>Client / Modèle</th>
+                    <th>Date couture</th>
+                    <th>Tailleur</th>
+                    <th>Frais tailleur</th>
+                    <th>Autres frais</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="interneBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SALAIRES -->
+        <div id="page-salaires" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Salaires Tailleurs</div>
+              <div class="page-sub">Calcul hebdomadaire (Dimanche → Samedi) &amp; Fiches de paie PDF</div>
+            </div>
+            <input type="week" id="salairesWeek" onchange="renderSalaires()" style="width:auto;">
+          </div>
+          <div class="section">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tailleur</th>
+                    <th>Pièces cousues</th>
+                    <th>Total à payer</th>
+                    <th>Fiche de paie &amp; WhatsApp</th>
+                  </tr>
+                </thead>
+                <tbody id="salairesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BILAN -->
+        <div id="page-bilan" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Bilan Hebdomadaire</div>
+              <div class="page-sub">Clôture financière par semaine</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <input type="week" id="bilanWeek" onchange="renderBilan()" style="width:auto;">
+              <button class="btn btn-outline" onclick="genererBilanHebdoPDF()">📄 Bilan Hebdomadaire PDF</button>
+              <button class="btn btn-gold" onclick="cloturerSemaine()">✓ Clôturer cette semaine</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="kpi-card">
+              <div class="kpi-label">Recettes</div>
+              <div class="kpi-value amount-pos" id="bilanRecette">0 XAF</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Dépenses</div>
+              <div class="kpi-value amount-neg" id="bilanDepenses">0 XAF</div>
+            </div>
+            <div class="kpi-card highlight" id="kpiCardBenefice">
+              <div class="kpi-label">Bénéfice Net</div>
+              <div class="kpi-value" id="bilanBenefice">0 XAF</div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-head"><span class="section-title">Historique des clôtures</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Semaine</th>
+                    <th>Recettes</th>
+                    <th>Dépenses</th>
+                    <th>Bénéfice Net</th>
+                    <th>Date clôture</th>
+                  </tr>
+                </thead>
+                <tbody id="bilanHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONFIG -->
+        <div id="page-config" class="page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Configuration Supabase</div>
+              <div class="page-sub">Paramètres de connexion à votre base de données</div>
+            </div>
+          </div>
+          <div class="section" style="padding:1.5rem; max-width:650px;">
+            <div style="margin-bottom:1rem;">
+              <label class="field-label">Project URL</label>
+              <input type="url" id="cfgUrl">
+            </div>
+            <div style="margin-bottom:1.5rem;">
+              <label class="field-label">Publishable / Anon Key</label>
+              <input type="text" id="cfgKey">
+            </div>
+            <button class="btn btn-gold" onclick="saveConfig()">Enregistrer la configuration</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav id="mobileNav">
+    <div class="mob-item active" data-page="dashboard" onclick="showPage('dashboard', this)"><span class="mob-icon">◈</span>Accueil</div>
+    <div class="mob-item" data-page="clients" onclick="showPage('clients', this)"><span class="mob-icon">✦</span>Clients</div>
+    <div class="mob-item" data-page="commandes" onclick="showPage('commandes', this)"><span class="mob-icon">⊡</span>Commandes</div>
+    <div class="mob-item" data-page="paiements" onclick="showPage('paiements', this)"><span class="mob-icon">◎</span>Paiements</div>
+    <div class="mob-item" id="mobTailleursItem" data-page="tailleurs" onclick="showPage('tailleurs', this)"><span class="mob-icon">🪪</span>Équipe</div>
+    <div class="mob-item" id="mobInterneItem" data-page="interne" onclick="showPage('interne', this)"><span class="mob-icon">⚙</span>Atelier</div>
+    <div class="mob-item" id="mobSalairesItem" data-page="salaires" onclick="showPage('salaires', this)"><span class="mob-icon">⊛</span>Salaires</div>
+    <div class="mob-item" id="mobBilanItem" data-page="bilan" onclick="showPage('bilan', this)"><span class="mob-icon">◱</span>Bilan</div>
+  </nav>
+
+<!-- ══════════ MODALS ══════════ -->
+<div class="modal-overlay" id="modalClient">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Fiche Client &amp; Mesures (cm)</span>
+      <button class="modal-close" onclick="closeModal('modalClient')">×</button>
+    </div>
+    <div class="form-grid-3">
+      <div style="grid-column: span 2;">
+        <label class="field-label">Nom complet *</label>
+        <input type="text" id="cliNom" placeholder="Ex: Aminata Diallo">
+      </div>
+      <div>
+        <label class="field-label">WhatsApp *</label>
+        <input type="text" id="cliTel" placeholder="Ex: 22370000000">
+      </div>
+      <div>
+        <label class="field-label">Épaule</label>
+        <input type="number" step="0.5" id="cliEpaule" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Poitrine</label>
+        <input type="number" step="0.5" id="cliPoitrine" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Taille</label>
+        <input type="number" step="0.5" id="cliTaille" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Hanches</label>
+        <input type="number" step="0.5" id="cliHanches" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Long. Bras</label>
+        <input type="number" step="0.5" id="cliBras" placeholder="cm">
+      </div>
+      <div>
+        <label class="field-label">Long. Totale</label>
+        <input type="number" step="0.5" id="cliLongueur" placeholder="cm">
+      </div>
+      <div class="full">
+        <label class="field-label">Notes / Détails coupe</label>
+        <input type="text" id="cliNotes" placeholder="Ex: Col officier, coupe cintrée...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalClient')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveClient()">Enregistrer Client</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalCommande">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Nouvelle Commande</span>
+      <button class="modal-close" onclick="closeModal('modalCommande')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="full">
+        <label class="field-label">Sélectionner un client enregistré (optionnel)</label>
+        <select id="cmdClientSelect" onchange="fillClientFromSelect()">
+          <option value="">— Nouveau client / Saisie manuelle —</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Nom du client *</label>
+        <input type="text" id="cmdClient" placeholder="Nom du client">
+      </div>
+      <div>
+        <label class="field-label">Téléphone WhatsApp</label>
+        <input type="text" id="cmdTel" placeholder="Ex: 22370000000">
+      </div>
+      <div class="full">
+        <label class="field-label">Modèle *</label>
+        <input type="text" id="cmdModele" placeholder="Ex: Boubou brodé, Robe de soirée...">
+      </div>
+      <div>
+        <label class="field-label">Prix total (XAF) *</label>
+        <input type="number" id="cmdPrix" min="0" placeholder="0">
+      </div>
+      <div>
+        <label class="field-label">Avance reçue (XAF)</label>
+        <input type="number" id="cmdAvance" min="0" value="0">
+      </div>
+      <div>
+        <label class="field-label">Date d'arrivée *</label>
+        <input type="date" id="cmdDate">
+      </div>
+      <div>
+        <label class="field-label">Date rendez-vous</label>
+        <input type="date" id="cmdRdv">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalCommande')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveCommande()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalPaiement">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Enregistrer un Paiement</span>
+      <button class="modal-close" onclick="closeModal('modalPaiement')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="full">
+        <label class="field-label">Commande *</label>
+        <select id="payCmdId"></select>
+      </div>
+      <div>
+        <label class="field-label">Date *</label>
+        <input type="date" id="payDate">
+      </div>
+      <div>
+        <label class="field-label">Montant (XAF) *</label>
+        <input type="number" id="payMontant" min="1" placeholder="0">
+      </div>
+      <div class="full">
+        <label class="field-label">Note</label>
+        <input type="text" id="payNote" placeholder="Ex: Solde, 2ème tranche...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalPaiement')">Annuler</button>
+      <button class="btn btn-gold" onclick="savePaiement()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalInterne">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">Dépense de Production</span>
+      <button class="modal-close" onclick="closeModal('modalInterne')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="full">
+        <label class="field-label">Commande *</label>
+        <select id="intCmdId"></select>
+      </div>
+      <div>
+        <label class="field-label">Tailleur *</label>
+        <select id="intTailleurId"></select>
+      </div>
+      <div>
+        <label class="field-label">Date couture *</label>
+        <input type="date" id="intDate">
+      </div>
+      <div>
+        <label class="field-label">Frais tailleur (XAF) *</label>
+        <input type="number" id="intFrais" min="0" placeholder="0">
+      </div>
+      <div>
+        <label class="field-label">Autres dépenses (XAF)</label>
+        <input type="number" id="intAutres" min="0" value="0">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalInterne')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveInterne()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TEMPLATE REÇU CLIENT PDF (CACHÉ) ══════════ -->
+<div style="display:none;">
+  <div id="receiptPdfTemplate" style="width: 190mm; padding: 15mm; background: #ffffff; color: #0f172a; font-family: 'Inter', Arial, sans-serif;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #c9a84c; padding-bottom: 14px; margin-bottom: 18px;">
+      <div style="display:flex; align-items:center; gap: 14px;">
+        <div style="width: 58px; height: 58px; background: #0d0c0b; border-radius: 50%; display:flex; align-items:center; justify-content:center; border: 2px solid #c9a84c;">
+          <span style="color: #c9a84c; font-size: 28px; font-weight: 700; font-family: Georgia, serif;">Z</span>
+        </div>
+        <div>
+          <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.08em; color: #0d0c0b;">ZELE COUTURE</div>
+          <div style="font-size: 11px; color: #475569; margin-top: 2px;">Kalaban Coura – Rue 355 – Porte 105</div>
+          <div style="font-size: 11px; color: #475569;">Tél / WhatsApp : +223 76 30 36 70 / +223 66 30 36 70</div>
+          <div style="font-size: 11px; color: #475569;">zelecouture.kalabancoura@gmail.com</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size: 18px; font-weight: 700; color: #c9a84c; text-transform: uppercase;">REÇU DE PAIEMENT</div>
+        <div style="font-size: 12px; color: #0f172a; margin-top: 4px;">N° : <strong id="recPdfNum"></strong></div>
+        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Date : <span id="recPdfDate"></span></div>
+      </div>
+    </div>
+
+    <table style="width:100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px;">
+      <tr>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; background: #f8fafc; width: 35%; font-weight: 600;">Client</td>
+        <td style="padding: 10px; border: 1px solid #e2e8f0;" id="recPdfClient"></td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Modèle</td>
+        <td style="padding: 10px; border: 1px solid #e2e8f0;" id="recPdfModele"></td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Prix Total</td>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; font-weight: 700;" id="recPdfPrix"></td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Avance / Payé</td>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; color: #16a34a; font-weight: 700;" id="recPdfAvance"></td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Reste à payer</td>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; color: #dc2626; font-weight: 700;" id="recPdfReste"></td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Rendez-vous</td>
+        <td style="padding: 10px; border: 1px solid #e2e8f0;" id="recPdfRdv"></td>
+      </tr>
+    </table>
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 28px;">
+      <div style="display:flex; align-items:center; gap:12px;"><div id="recPdfQr"></div><div style="font-size: 12px; color: #475569; font-style: italic;">Merci pour votre confiance.<br><span style="font-size:10px; color:#94a3b8;">Scannez pour vérifier</span></div></div>
+      <div style="text-align: center;">
+        <div style="font-size: 11px; color: #64748b; margin-bottom: 6px;">Signature &amp; Cachet :</div>
+        <div style="border: 2px solid #2563eb; color: #1d4ed8; padding: 6px 12px; font-size: 10px; font-weight: 700; transform: rotate(-2deg); display:inline-block; text-align:left; line-height:1.3;">
+          ZELE COUTURE<br>
+          <span style="font-weight:400; font-size:9px;">Kalaban Coura Rue 355 Porte 105</span><br>
+          <span style="font-weight:400; font-size:9px;">Tél/WhatsApp: +223 76 30 36 70 / 66 30 36 70</span>
+        </div>
+        <div style="font-size: 12px; font-weight: 600; color: #0f172a; margin-top: 8px;">Mme Cissé Mariam Traoré</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TEMPLATE FICHE DE PAIE TAILLEUR PDF (CACHÉ) ══════════ -->
+<div style="display:none;">
+  <div id="tailorPayslipTemplate" style="width: 190mm; padding: 15mm; background: #ffffff; color: #0f172a; font-family: 'Inter', Arial, sans-serif;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #c9a84c; padding-bottom: 14px; margin-bottom: 18px;">
+      <div style="display:flex; align-items:center; gap: 14px;">
+        <div style="width: 58px; height: 58px; background: #0d0c0b; border-radius: 50%; display:flex; align-items:center; justify-content:center; border: 2px solid #c9a84c;">
+          <span style="color: #c9a84c; font-size: 28px; font-weight: 700; font-family: Georgia, serif;">Z</span>
+        </div>
+        <div>
+          <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.08em; color: #0d0c0b;">ZELE COUTURE</div>
+          <div style="font-size: 11px; color: #475569; margin-top: 2px;">Kalaban Coura – Rue 355 – Porte 105</div>
+          <div style="font-size: 11px; color: #475569;">Tél / WhatsApp : +223 76 30 36 70 / +223 66 30 36 70</div>
+          <div style="font-size: 11px; color: #475569;">zelecouture.kalabancoura@gmail.com</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size: 17px; font-weight: 700; color: #c9a84c; text-transform: uppercase;">FICHE DE PAIE TAILLEUR</div>
+        <div style="font-size: 12px; color: #0f172a; margin-top: 4px;">Période : <strong id="payPdfWeek"></strong></div>
+        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Date : <span id="payPdfDate"></span></div>
+      </div>
+    </div>
+
+    <table style="width:100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px;">
+      <tr>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; background: #f8fafc; width: 35%; font-weight: 600;">Tailleur</td>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; font-weight: 700; font-size: 14px;" id="payPdfTailleur"></td>
+      </tr>
+      <tr>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Nombre de pièces cousues</td>
+        <td style="padding: 9px; border: 1px solid #e2e8f0;" id="payPdfCount"></td>
+      </tr>
+      <tr>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 600;">Détail des pièces</td>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; font-size: 11.5px; color: #334155;" id="payPdfDetails"></td>
+      </tr>
+      <tr>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700;">Net à payer</td>
+        <td style="padding: 10px; border: 1px solid #e2e8f0; color: #16a34a; font-weight: 700; font-size: 15px;" id="payPdfTotal"></td>
+      </tr>
+    </table>
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 22px;">
+      <div style="display:flex; align-items:center; gap:12px;"><div id="payPdfQr"></div><div style="font-size: 12px; color: #475569; font-style: italic;">Merci pour votre travail et votre professionnalisme.</div></div>
+      <div style="text-align: center;">
+        <div style="font-size: 11px; color: #64748b; margin-bottom: 6px;">Signature &amp; Cachet :</div>
+        <div style="border: 2px solid #2563eb; color: #1d4ed8; padding: 6px 12px; font-size: 10px; font-weight: 700; transform: rotate(-2deg); display:inline-block; text-align:left; line-height:1.3;">
+          ZELE COUTURE<br>
+          <span style="font-weight:400; font-size:9px;">Kalaban Coura Rue 355 Porte 105</span><br>
+          <span style="font-weight:400; font-size:9px;">Tél/WhatsApp: +223 76 30 36 70 / 66 30 36 70</span>
+        </div>
+        <div style="font-size: 12px; font-weight: 600; color: #0f172a; margin-top: 8px;">Mme Cissé Mariam Traoré</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════ TEMPLATE BILAN HEBDOMADAIRE PDF (CACHÉ) ══════════ -->
+<div style="display:none;">
+  <div id="weeklyReportPdfTemplate" style="width: 195mm; padding: 12mm; background: #ffffff; color: #0f172a; font-family: 'Inter', Arial, sans-serif;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #c9a84c; padding-bottom: 12px; margin-bottom: 14px;">
+      <div style="display:flex; align-items:center; gap: 12px;">
+        <div style="width: 52px; height: 52px; background: #0d0c0b; border-radius: 50%; display:flex; align-items:center; justify-content:center; border: 2px solid #c9a84c;">
+          <span style="color: #c9a84c; font-size: 25px; font-weight: 700; font-family: Georgia, serif;">Z</span>
+        </div>
+        <div>
+          <div style="font-size: 19px; font-weight: 700; letter-spacing: 0.08em; color: #0d0c0b;">ZELE COUTURE</div>
+          <div style="font-size: 10.5px; color: #475569;">Kalaban Coura – Rue 355 – Porte 105</div>
+          <div style="font-size: 10.5px; color: #475569;">Tél / WhatsApp : +223 76 30 36 70 / +223 66 30 36 70</div>
+          <div style="font-size: 10.5px; color: #475569;">zelecouture.kalabancoura@gmail.com</div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size: 16px; font-weight: 700; color: #c9a84c; text-transform: uppercase;">BILAN FINANCIER HEBDOMADAIRE</div>
+        <div style="font-size: 12px; color: #0f172a; margin-top: 3px;">Semaine : <strong id="repPdfWeek"></strong></div>
+        <div style="font-size: 10.5px; color: #64748b; margin-top: 2px;">Édité le : <span id="repPdfDate"></span></div>
+      </div>
+    </div>
+
+    <!-- Synthèse financière -->
+    <table style="width:100%; border-collapse: collapse; margin-bottom: 14px; font-size: 12px;">
+      <tr>
+        <th style="padding: 8px; border: 1px solid #e2e8f0; background: #f8fafc; text-align:left;">Total Recettes (Encaissé)</th>
+        <th style="padding: 8px; border: 1px solid #e2e8f0; background: #f8fafc; text-align:left;">Main-d'œuvre (Tailleurs)</th>
+        <th style="padding: 8px; border: 1px solid #e2e8f0; background: #f8fafc; text-align:left;">Autres Dépenses</th>
+        <th style="padding: 8px; border: 1px solid #e2e8f0; background: #12100e; color: #c9a84c; text-align:left;">Bénéfice Net</th>
+      </tr>
+      <tr>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; color: #16a34a; font-weight: 700; font-size: 13px;" id="repPdfRecette"></td>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; color: #dc2626; font-weight: 600;" id="repPdfSalaires"></td>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; color: #dc2626; font-weight: 600;" id="repPdfAutres"></td>
+        <td style="padding: 9px; border: 1px solid #e2e8f0; background: #fbf6e8; color: #0f172a; font-weight: 700; font-size: 14px;" id="repPdfBenefice"></td>
+      </tr>
+    </table>
+
+    <!-- Détail des recettes -->
+    <div style="font-size: 11.5px; font-weight: 700; color: #15803d; text-transform: uppercase; margin-bottom: 5px;">1. Détail des Recettes Encaissées (Semaine)</div>
+    <table style="width:100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px;">
+      <thead>
+        <tr style="background: #f1f5f9;">
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:left;">Reçu</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:left;">Date</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:left;">Client / Modèle</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:right;">Montant</th>
+        </tr>
+      </thead>
+      <tbody id="repPdfRecettesBody"></tbody>
+    </table>
+
+    <!-- Détail des dépenses & tailleurs -->
+    <div style="font-size: 11.5px; font-weight: 700; color: #dc2626; text-transform: uppercase; margin-bottom: 5px;">2. Détail des Paiements Tailleurs &amp; Dépenses Atelier</div>
+    <table style="width:100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px;">
+      <thead>
+        <tr style="background: #f1f5f9;">
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:left;">Date</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:left;">Tailleur</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:left;">Commande / Modèle</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:right;">Frais Tailleur</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:right;">Autres Frais</th>
+          <th style="padding: 6px; border: 1px solid #e2e8f0; text-align:right;">Total</th>
+        </tr>
+      </thead>
+      <tbody id="repPdfDepensesBody"></tbody>
+    </table>
+
+    <div style="font-size: 11px; color: #475569; background: #f8fafc; padding: 8px 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 16px;">
+      <strong>Créances clients en cours (Reste total à encaisser sur commandes actives) :</strong> <span id="repPdfCreances" style="font-weight:700; color:#0f172a;"></span>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div id="repPdfQr"></div>
+        <div style="font-size: 10.5px; color: #475569;">Document officiel de contrôle financier.<br>Atelier ZELE COUTURE.</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 10px; color: #64748b; margin-bottom: 5px;">Signature &amp; Cachet Direction :</div>
+        <div style="border: 2px solid #2563eb; color: #1d4ed8; padding: 5px 10px; font-size: 9.5px; font-weight: 700; transform: rotate(-2deg); display:inline-block; text-align:left; line-height:1.25;">
+          ZELE COUTURE<br>
+          <span style="font-weight:400; font-size:8.5px;">Kalaban Coura Rue 355 Porte 105</span><br>
+          <span style="font-weight:400; font-size:8.5px;">Tél/WhatsApp: +223 76 30 36 70 / 66 30 36 70</span>
+        </div>
+        <div style="font-size: 11.5px; font-weight: 600; color: #0f172a; margin-top: 6px;">Mme Cissé Mariam Traoré</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modalTailleur">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="modalTailleurTitle">Fiche Tailleur &amp; Badge</span>
+      <button class="modal-close" onclick="closeModal('modalTailleur')">×</button>
+    </div>
+    <div class="form-grid">
+      <input type="hidden" id="tlrEditId">
+      <div>
+        <label class="field-label">Matricule</label>
+        <input type="text" id="tlrMatricule" placeholder="Ex: TLR-0001">
+      </div>
+      <div>
+        <label class="field-label">Spécialité</label>
+        <select id="tlrSpecialite">
+          <option value="Maître Tailleur">Maître Tailleur</option>
+          <option value="Tailleur">Tailleur</option>
+          <option value="Brodeur">Brodeur</option>
+          <option value="Coupeur">Coupeur</option>
+          <option value="Apprenti">Apprenti</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Nom Officiel *</label>
+        <input type="text" id="tlrNom" placeholder="Ex: OUMAR" style="text-transform:uppercase;">
+      </div>
+      <div>
+        <label class="field-label">Téléphone WhatsApp</label>
+        <input type="text" id="tlrTel" placeholder="Ex: 22370000000">
+      </div>
+      <div class="full">
+        <label class="field-label">Photo d'identité (optionnel)</label>
+        <input type="file" id="tlrPhotoInput" accept="image/*" onchange="handleTailleurPhoto(event)">
+        <div id="tlrPhotoPreviewWrap" style="margin-top:10px; display:none; align-items:center; gap:12px;">
+          <img id="tlrPhotoPreview" src="" alt="Aperçu" style="width:56px; height:56px; border-radius:8px; object-fit:cover; border:2px solid var(--gold);">
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearTailleurPhoto()">Retirer la photo</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalTailleur')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveTailleur()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TEMPLATE BADGE ID CARD PDF (CACHÉ) ══════════ -->
+<div style="display:none;">
+  <div id="tailorIdCardTemplate" style="width: 185mm; padding: 8mm; background: #ffffff; font-family: 'Inter', Arial, sans-serif; display: flex; gap: 10mm; justify-content: center;">
+    <!-- RECTO DU BADGE -->
+    <div style="width: 82mm; height: 122mm; background: linear-gradient(160deg, #161310 0%, #0d0b09 100%); border: 2px solid #c9a84c; border-radius: 12px; padding: 14px; color: #ffffff; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;">
+      <!-- En-tête Logo -->
+      <div style="text-align: center; border-bottom: 1px solid rgba(201,168,76,0.35); padding-bottom: 10px;">
+        <div style="width: 42px; height: 42px; margin: 0 auto 6px; background: #12100e; border: 2px solid #c9a84c; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+          <span style="color: #c9a84c; font-size: 22px; font-weight: 700; font-family: Georgia, serif;">Z</span>
+        </div>
+        <div style="font-size: 15px; font-weight: 700; letter-spacing: 0.14em; color: #c9a84c; font-family: Georgia, serif;">ZELE COUTURE</div>
+        <div style="font-size: 8.5px; color: #d6d0c4; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px;">Carte Professionnelle d'Atelier</div>
+      </div>
+
+      <!-- Photo & Identité -->
+      <div style="text-align: center; margin: 10px 0;">
+        <div id="idCardPhotoBox" style="width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%; border: 3px solid #c9a84c; background: #26211c; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+          <span style="color: #c9a84c; font-size: 32px; font-weight: 700; font-family: Georgia, serif;">Z</span>
+        </div>
+        <div id="idCardNom" style="font-size: 16px; font-weight: 700; letter-spacing: 0.05em; color: #ffffff; text-transform: uppercase;"></div>
+        <div id="idCardSpec" style="display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 99px; background: rgba(201,168,76,0.2); border: 1px solid #c9a84c; color: #e2c164; font-size: 9.5px; font-weight: 600;"></div>
+      </div>
+
+      <!-- Pied de carte Recto -->
+      <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 8px 10px; font-size: 9.5px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="color: #9e9689; font-size: 8px; text-transform: uppercase;">Matricule</div>
+          <div id="idCardMat" style="font-family: monospace; font-weight: 700; color: #c9a84c; font-size: 11px;"></div>
+          <div style="color: #9e9689; font-size: 8px; text-transform: uppercase; margin-top: 4px;">Contact</div>
+          <div id="idCardTel" style="color: #ffffff; font-weight: 500;"></div>
+        </div>
+        <div id="idCardQr" style="background: #ffffff; padding: 3px; border-radius: 4px;"></div>
+      </div>
+    </div>
+
+    <!-- VERSO DU BADGE -->
+    <div style="width: 82mm; height: 122mm; background: #faf9f6; border: 2px solid #c9a84c; border-radius: 12px; padding: 14px; color: #181615; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="font-size: 11px; font-weight: 700; color: #12100e; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1.5px solid #c9a84c; padding-bottom: 6px; margin-bottom: 10px;">
+          Identification &amp; Règlement
+        </div>
+        <p style="font-size: 9.5px; line-height: 1.45; color: #475569; margin-bottom: 10px;">
+          Cette carte est strictement personnelle et atteste que le titulaire fait partie du personnel technique de la maison <strong>ZELE COUTURE</strong>.
+        </p>
+        <div style="background: #ffffff; border: 1px solid #e5e1d8; border-radius: 8px; padding: 8px 10px; font-size: 9.5px; line-height: 1.5;">
+          <div style="font-weight: 700; color: #12100e;">Atelier ZELE COUTURE</div>
+          <div style="color: #475569;">Kalaban Coura – Rue 355 – Porte 105</div>
+          <div style="color: #475569;">Tél / WhatsApp : +223 76 30 36 70 / 66 30 36 70</div>
+          <div style="color: #475569;">zelecouture.kalabancoura@gmail.com</div>
+        </div>
+      </div>
+
+      <div style="text-align: center; border-top: 1px dashed #cbd5e1; padding-top: 10px;">
+        <div style="font-size: 8.5px; color: #64748b; margin-bottom: 5px;">Cachet &amp; Signature de la Direction :</div>
+        <div style="border: 1.5px solid #2563eb; color: #1d4ed8; padding: 5px 8px; font-size: 8.5px; font-weight: 700; transform: rotate(-2deg); display: inline-block; text-align: left; line-height: 1.25;">
+          ZELE COUTURE<br>
+          <span style="font-weight:400; font-size:7.5px;">Kalaban Coura Rue 355 Porte 105</span><br>
+          <span style="font-weight:400; font-size:7.5px;">Tél/WhatsApp: +223 76 30 36 70</span>
+        </div>
+        <div style="font-size: 10px; font-weight: 700; color: #0f172a; margin-top: 6px;">Mme Cissé Mariam Traoré</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toaster"></div>
+
+<script>
+const DEFAULT_URL = 'https://hguawccwvqpnbxbaovhs.supabase.co';
+const DEFAULT_KEY = 'sb_publishable_s6X5Ej5Xa3BWP8mc4_mBfw_5LPt0TiI';
+
+let SUPABASE_URL = localStorage.getItem('zele_sb_url') || DEFAULT_URL;
+let SUPABASE_KEY = localStorage.getItem('zele_sb_key') || DEFAULT_KEY;
+let supabaseClient = null;
+
+function initSupabase() {
+  if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+}
+
+let IS_DEMO = false;
+let USER_ROLE = 'employe';
+
+let DB = {
+  clients: [],
+  commandes: [],
+  paiements: [],
+  interne: [],
+  bilans: [],
+  tailleurs: [
+    { id: '1', nom_officiel: 'OUMAR', telephone: '' },
+    { id: '2', nom_officiel: 'FARKOU', telephone: '' },
+    { id: '3', nom_officiel: 'BABA', telephone: '' }
+  ]
+};
+
+
+function setupPWA() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#12100e';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#c9a84c';
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.arc(256, 256, 190, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#c9a84c';
+    ctx.font = 'bold 230px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Z', 256, 268);
+    const iconUrl = c.toDataURL('image/png');
+    const appleIcon = document.getElementById('appleTouchIcon');
+    if (appleIcon) appleIcon.href = iconUrl;
+
+    const manifest = {
+      name: 'ZELE COUTURE – Gestion d\'Atelier',
+      short_name: 'ZELE COUTURE',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#12100e',
+      theme_color: '#12100e',
+      icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manEl = document.getElementById('pwaManifest');
+    if (manEl) manEl.href = URL.createObjectURL(blob);
+  } catch (e) {}
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupPWA();
+  initSupabase();
+  document.getElementById('cfgUrl').value = SUPABASE_URL;
+  document.getElementById('cfgKey').value = SUPABASE_KEY;
+  document.getElementById('headerDate').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  setDefaultWeeks();
+});
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('btnLogin');
+
+  errEl.style.display = 'none';
+  if (!supabaseClient) {
+    errEl.textContent = 'Client Supabase non initialisé.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Connexion en cours...';
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) {
+      errEl.textContent = '❌ ' + error.message;
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const { data: prof } = await supabaseClient
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .single();
+
+    USER_ROLE = prof?.role || (email.includes('admin') ? 'admin' : 'employe');
+    IS_DEMO = false;
+    launchApp();
+    await syncData();
+  } catch (e) {
+    errEl.textContent = '❌ Erreur : ' + e.message;
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Connexion Supabase';
+  }
+}
+
+function startDemoMode() {
+  IS_DEMO = true;
+  USER_ROLE = 'admin';
+  const today = new Date().toISOString().split('T')[0];
+  DB.clients = [
+    { id: 'CLI-1', nom: 'Aminata Diallo', telephone: '22370000001', epaule: 39, poitrine: 92, taille: 74, hanches: 98, longueur_bras: 58, longueur_totale: 142 },
+    { id: 'CLI-2', nom: 'Moussa Traoré', telephone: '22370000002', epaule: 46, poitrine: 104, taille: 90, hanches: 102, longueur_bras: 62, longueur_totale: 135 }
+  ];
+  DB.commandes = [
+    { id: 'CMD-0001', clientId: 'CLI-1', dateArrivee: today, nomClient: 'Aminata Diallo', telephoneClient: '22370000001', modele: 'Robe de soirée dorée', prixTotal: 150000, avance: 100000, statut: 'En_Cours', etape: 'Couture', rendezVous: today },
+    { id: 'CMD-0002', clientId: 'CLI-2', dateArrivee: today, nomClient: 'Moussa Traoré', telephoneClient: '22370000002', modele: 'Grand Boubou Bazin', prixTotal: 95000, avance: 95000, statut: 'Terminé', etape: 'Prête', rendezVous: today }
+  ];
+  DB.paiements = [
+    { id: 'REC-0001', commandeId: 'CMD-0001', date: today, montant: 100000, note: 'Avance' },
+    { id: 'REC-0002', commandeId: 'CMD-0002', date: today, montant: 95000, note: 'Solde' }
+  ];
+  DB.interne = [
+    { id: 'INT-1', commandeId: 'CMD-0002', dateCouture: today, tailleur: 'OUMAR', fraisTailleur: 25000, autresDepenses: 5000 }
+  ];
+  launchApp();
+  refreshAll();
+  toast('Mode Démo activé (données locales)', '');
+}
+
+function launchApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appLayout').style.display = 'block';
+  document.getElementById('userRoleBadge').textContent = USER_ROLE === 'admin' ? 'Admin' : 'Employé';
+  document.getElementById('greetingName').textContent = USER_ROLE === 'admin' ? 'Mme Cissé Mariam Traoré' : 'Équipe ZELE COUTURE';
+
+  if (USER_ROLE !== 'admin') {
+    ['navTailleursItem', 'navInterneItem', 'navFinanceLabel', 'navSalairesItem', 'navBilanItem', 'navConfigLabel', 'navConfigItem', 'sidebarBeneficeBox', 'kpiCardBenefice', 'kpiCardRecette', 'kpiCardDepenses', 'dashPaiementsSection', 'mobTailleursItem', 'mobInterneItem', 'mobSalairesItem', 'mobBilanItem'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+}
+
+async function logout() {
+  if (!IS_DEMO && supabaseClient) {
+    await supabaseClient.auth.signOut();
+  }
+  location.reload();
+}
+
+async function syncData() {
+  if (IS_DEMO) { refreshAll(); return; }
+  const btn = document.getElementById('btnSync');
+  btn.textContent = '⟳ Sync...';
+  btn.disabled = true;
+
+  try {
+    const [clis, cmds, pays, intr, bils, tails] = await Promise.all([
+      supabaseClient.from('clients').select('*').order('created_at', { ascending: false }),
+      supabaseClient.from('commandes').select('*').order('date_arrivee', { ascending: false }),
+      supabaseClient.from('paiements').select('*').order('date_paiement', { ascending: false }),
+      supabaseClient.from('gestion_interne').select('*, tailleurs(nom_officiel)').order('date_couture', { ascending: false }),
+      supabaseClient.from('bilans_hebdomadaires').select('*').order('annee', { ascending: false }),
+      supabaseClient.from('tailleurs').select('*').order('created_at', { ascending: true })
+    ]);
+
+    if (cmds.error) throw cmds.error;
+
+    DB.clients = clis.data || [];
+
+    DB.commandes = (cmds.data || []).map(c => ({
+      id: c.id,
+      clientId: c.client_id,
+      telephoneClient: c.telephone_client || '',
+      dateArrivee: c.date_arrivee,
+      nomClient: c.nom_client,
+      modele: c.modele,
+      prixTotal: Number(c.prix_total),
+      avance: Number(c.avance),
+      statut: c.statut,
+      etape: c.etape_atelier || (c.statut === 'Terminé' ? 'Prête' : 'Coupe'),
+      rendezVous: c.rendez_vous
+    }));
+
+    DB.paiements = (pays.data || []).map(p => ({
+      id: p.id,
+      commandeId: p.commande_id,
+      date: p.date_paiement,
+      montant: Number(p.montant),
+      note: p.note || ''
+    }));
+
+    DB.interne = (intr.data || []).map(i => ({
+      id: i.id,
+      commandeId: i.commande_id,
+      dateCouture: i.date_couture,
+      tailleur: i.tailleurs?.nom_officiel || 'Inconnu',
+      fraisTailleur: Number(i.frais_tailleur),
+      autresDepenses: Number(i.autres_depenses)
+    }));
+
+    DB.bilans = bils.data || [];
+    if (tails.data) DB.tailleurs = tails.data;
+
+    refreshAll();
+    toast('✓ Synchronisé avec Supabase', 'success');
+  } catch (e) {
+    toast('Erreur sync : ' + e.message, 'error');
+  } finally {
+    btn.textContent = '⟳ Synchroniser';
+    btn.disabled = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  CLIENTS & MESURES
+// ═══════════════════════════════════════════════════════
+async function saveClient() {
+  const nom = document.getElementById('cliNom').value.trim();
+  const telephone = document.getElementById('cliTel').value.trim();
+  if (!nom || !telephone) { toast('Nom et WhatsApp obligatoires.', 'error'); return; }
+
+  const payload = {
+    nom,
+    telephone,
+    epaule: parseFloat(document.getElementById('cliEpaule').value) || null,
+    poitrine: parseFloat(document.getElementById('cliPoitrine').value) || null,
+    taille: parseFloat(document.getElementById('cliTaille').value) || null,
+    hanches: parseFloat(document.getElementById('cliHanches').value) || null,
+    longueur_bras: parseFloat(document.getElementById('cliBras').value) || null,
+    longueur_totale: parseFloat(document.getElementById('cliLongueur').value) || null,
+    notes_mesures: document.getElementById('cliNotes').value.trim()
+  };
+
+  if (IS_DEMO) {
+    DB.clients.unshift({ id: 'CLI-' + Date.now(), ...payload });
+    closeModal('modalClient');
+    renderClients();
+    toast('Client enregistré (Démo)', 'success');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('clients').insert([payload]);
+  if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+  closeModal('modalClient');
+  await syncData();
+  toast('✓ Fiche client & mesures enregistrée', 'success');
+}
+
+function renderClients() {
+  const q = (document.getElementById('searchClients').value || '').toLowerCase();
+  const rows = DB.clients.filter(c => !q || c.nom.toLowerCase().includes(q) || (c.telephone || '').includes(q));
+  document.getElementById('clientsBody').innerHTML = rows.map(c => `
+    <tr>
+      <td><strong>${c.nom}</strong></td>
+      <td class="mono">${c.telephone || '—'}</td>
+      <td>${c.epaule || '—'}</td>
+      <td>${c.poitrine || '—'}</td>
+      <td>${c.taille || '—'}</td>
+      <td>${c.hanches || '—'}</td>
+      <td>${c.longueur_bras || '—'}</td>
+      <td>${c.longueur_totale || '—'}</td>
+      <td>
+        <button class="btn btn-whatsapp btn-sm" onclick="openWhatsApp('${c.telephone}', 'Bonjour ${c.nom}, ici ZELE COUTURE.')">💬 WhatsApp</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Aucun client enregistré</td></tr>';
+}
+
+function fillClientFromSelect() {
+  const id = document.getElementById('cmdClientSelect').value;
+  const c = DB.clients.find(x => x.id === id);
+  if (c) {
+    document.getElementById('cmdClient').value = c.nom;
+    document.getElementById('cmdTel').value = c.telephone || '';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  WHATSAPP & PDF (CLIENTS + TAILLEURS)
+// ═══════════════════════════════════════════════════════
+function openWhatsApp(phone, message) {
+  const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
+  if (!cleanPhone) {
+    toast('Aucun numéro WhatsApp enregistré.', 'error');
+    return;
+  }
+  const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+async function envoyerRecuWhatsApp(commandeId, montantPayeOverride = null, recuIdOverride = null) {
+  const c = DB.commandes.find(x => x.id === commandeId);
+  if (!c) return;
+  const totalPaye = DB.paiements.filter(p => p.commandeId === c.id).reduce((s, p) => s + p.montant, 0);
+  const reste = Math.max(0, c.prixTotal - totalPaye);
+  const cli = DB.clients.find(x => x.id === c.clientId);
+  const tel = c.telephoneClient || (cli ? cli.telephone : '');
+
+  const paysCmd = DB.paiements.filter(p => p.commandeId === c.id);
+  const recNum = recuIdOverride || (paysCmd.length ? paysCmd[0].id : getNextId('REC', DB.paiements));
+  document.getElementById('recPdfNum').textContent = `${recNum} (Cmd: ${c.id})`;
+  document.getElementById('recPdfDate').textContent = new Date().toLocaleDateString('fr-FR');
+  document.getElementById('recPdfClient').textContent = c.nomClient;
+  document.getElementById('recPdfModele').textContent = c.modele;
+  document.getElementById('recPdfPrix').textContent = fmt(c.prixTotal);
+  document.getElementById('recPdfAvance').textContent = fmt(montantPayeOverride || totalPaye);
+  document.getElementById('recPdfReste').textContent = fmt(reste);
+  document.getElementById('recPdfRdv').textContent = c.rendezVous || 'À confirmer';
+
+  
+  const qrEl = document.getElementById('recPdfQr');
+  if (qrEl && window.QRCode) {
+    qrEl.innerHTML = '';
+    new QRCode(qrEl, { text: `ZELE-${c.id}-${c.nomClient}`, width: 58, height: 58 });
+  }
+
+  toast('⟳ Génération du reçu PDF...', '');
+  const element = document.getElementById('receiptPdfTemplate');
+  try {
+    await html2pdf().set({
+      margin: 5,
+      filename: `${recNum}_${c.nomClient.replace(/\s+/g, '_')}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+    }).from(element).save();
+    toast('✓ Reçu PDF téléchargé !', 'success');
+  } catch (e) {
+    toast('Erreur PDF : ' + e.message, 'error');
+  }
+
+  if (tel) {
+    const msg = `✂️ *ZELE COUTURE – REÇU DE PAIEMENT*\n\n` +
+      `Bonjour *${c.nomClient}*,\n` +
+      `Veuillez trouver ci-joint votre reçu pour la commande *${c.id}* (${c.modele}).\n` +
+      `• Total : ${fmt(c.prixTotal)}\n` +
+      `• Payé : ${fmt(totalPaye)}\n` +
+      `• Reste : *${fmt(reste)}*\n\n` +
+      `Merci pour votre confiance !`;
+    openWhatsApp(tel, msg);
+  }
+}
+
+async function genererFichePaieTailleur(nomTailleur) {
+  const weekStr = document.getElementById('salairesWeek').value;
+  if (!weekStr) return;
+  const { start, end } = getWeekRange(weekStr);
+  const items = DB.interne.filter(i => i.tailleur === nomTailleur && inRange(i.dateCouture, start, end));
+  const total = items.reduce((s, i) => s + i.fraisTailleur, 0);
+
+  const details = items.map(i => {
+    const c = DB.commandes.find(x => x.id === i.commandeId);
+    return `${i.commandeId}${c ? ' (' + c.modele + ')' : ''} : ${fmt(i.fraisTailleur)}`;
+  }).join(' • ') || '—';
+
+  document.getElementById('payPdfWeek').textContent = weekStr;
+  document.getElementById('payPdfDate').textContent = new Date().toLocaleDateString('fr-FR');
+  document.getElementById('payPdfTailleur').textContent = nomTailleur;
+  document.getElementById('payPdfCount').textContent = items.length + ' pièce(s)';
+  document.getElementById('payPdfDetails').textContent = details;
+  document.getElementById('payPdfTotal').textContent = fmt(total);
+
+  
+  const qrPayEl = document.getElementById('payPdfQr');
+  if (qrPayEl && window.QRCode) {
+    qrPayEl.innerHTML = '';
+    new QRCode(qrPayEl, { text: `ZELE-PAIE-${nomTailleur}-${weekStr}`, width: 58, height: 58 });
+  }
+
+  toast('⟳ Génération de la fiche de paie PDF...', '');
+  const element = document.getElementById('tailorPayslipTemplate');
+  try {
+    await html2pdf().set({
+      margin: 5,
+      filename: `Fiche_Paie_${nomTailleur}_${weekStr}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+    }).from(element).save();
+    toast('✓ Fiche de paie PDF téléchargée !', 'success');
+  } catch (e) {
+    toast('Erreur PDF : ' + e.message, 'error');
+  }
+
+  const tailleurObj = DB.tailleurs.find(t => t.nom_officiel === nomTailleur);
+  let tel = tailleurObj?.telephone || localStorage.getItem('zele_tel_' + nomTailleur) || '';
+  if (!tel) {
+    tel = prompt(`Entrez le numéro WhatsApp de ${nomTailleur} (ex: 22370000000) :`) || '';
+    if (tel) localStorage.setItem('zele_tel_' + nomTailleur, tel);
+  }
+
+  if (tel) {
+    const msg = `✂️ *ZELE COUTURE – FICHE DE PAIE*\n\n` +
+      `Bonjour *${nomTailleur}*,\n` +
+      `Voici votre fiche de paie pour la semaine *${weekStr}* :\n` +
+      `• Pièces cousues : ${items.length}\n` +
+      `• Net à payer : *${fmt(total)}*\n\n` +
+      `Merci pour votre travail !`;
+    openWhatsApp(tel, msg);
+  }
+}
+
+
+async function updateEtape(commandeId, nouvelleEtape) {
+  const c = DB.commandes.find(x => x.id === commandeId);
+  if (!c) return;
+  const nouveauStatut = nouvelleEtape === 'Prête' ? 'Terminé' : 'En_Cours';
+
+  if (IS_DEMO) {
+    c.etape = nouvelleEtape;
+    c.statut = nouveauStatut;
+    refreshAll();
+    toast(`Étape mise à jour : ${nouvelleEtape}`, 'success');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('commandes')
+    .update({ etape_atelier: nouvelleEtape, statut: nouveauStatut })
+    .eq('id', commandeId);
+
+  if (error) {
+    // Fallback if etape_atelier column not yet created
+    await supabaseClient.from('commandes').update({ statut: nouveauStatut }).eq('id', commandeId);
+  }
+  c.etape = nouvelleEtape;
+  c.statut = nouveauStatut;
+  refreshAll();
+  toast(`✓ Étape : ${nouvelleEtape}`, 'success');
+}
+
+async function marquerPreteEtNotifier(commandeId) {
+  const c = DB.commandes.find(x => x.id === commandeId);
+  if (!c) return;
+
+  if (!IS_DEMO) {
+    const { error } = await supabaseClient.from('commandes').update({ statut: 'Terminé' }).eq('id', commandeId);
+    if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+    await syncData();
+  } else {
+    c.statut = 'Terminé';
+    refreshAll();
+  }
+
+  const totalPaye = DB.paiements.filter(p => p.commandeId === c.id).reduce((s, p) => s + p.montant, 0);
+  const reste = Math.max(0, c.prixTotal - totalPaye);
+  const cli = DB.clients.find(x => x.id === c.clientId);
+  const tel = c.telephoneClient || (cli ? cli.telephone : '');
+
+  const msg = `✨ *ZELE COUTURE – TENUE PRÊTE*\n\n` +
+    `Bonjour *${c.nomClient}*,\n` +
+    `Bonne nouvelle ! Votre tenue (*${c.modele}*) est terminée et prête pour le retrait à l'atelier.\n` +
+    (reste > 0 ? `Reste à solder à la livraison : *${fmt(reste)}*.\n` : `Commande entièrement soldée.\n`) +
+    `À très bientôt !`;
+
+  toast('✓ Commande marquée Terminée', 'success');
+  if (tel) openWhatsApp(tel, msg);
+}
+
+// ═══════════════════════════════════════════════════════
+//  CRUD COMMANDES, PAIEMENTS, INTERNE, BILAN
+// ═══════════════════════════════════════════════════════
+async function saveCommande() {
+  const clientId = document.getElementById('cmdClientSelect').value || null;
+  const dateArrivee = document.getElementById('cmdDate').value;
+  const nomClient = document.getElementById('cmdClient').value.trim();
+  const telephoneClient = document.getElementById('cmdTel').value.trim();
+  const modele = document.getElementById('cmdModele').value.trim();
+  const prixTotal = parseFloat(document.getElementById('cmdPrix').value) || 0;
+  const avance = parseFloat(document.getElementById('cmdAvance').value) || 0;
+  const rendezVous = document.getElementById('cmdRdv').value || null;
+
+  if (!dateArrivee || !nomClient || !modele || !prixTotal) {
+    toast('Veuillez remplir les champs obligatoires.', 'error');
+    return;
+  }
+
+  const id = getNextId('CMD', DB.commandes);
+
+  if (IS_DEMO) {
+    DB.commandes.unshift({ id, clientId, telephoneClient, dateArrivee, nomClient, modele, prixTotal, avance, statut: 'En_Cours', rendezVous });
+    if (avance > 0) DB.paiements.unshift({ id: getNextId('REC', DB.paiements), commandeId: id, date: dateArrivee, montant: avance, note: 'Avance' });
+    closeModal('modalCommande');
+    refreshAll();
+    toast('Commande ajoutée (Démo)', 'success');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('commandes').insert([{
+    id, client_id: clientId, telephone_client: telephoneClient, date_arrivee: dateArrivee,
+    nom_client: nomClient, modele, prix_total: prixTotal, avance, statut: 'En_Cours', rendez_vous: rendezVous
+  }]);
+
+  if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+
+  if (avance > 0) {
+    await supabaseClient.from('paiements').insert([{
+      id: getNextId('REC', DB.paiements),
+      commande_id: id, date_paiement: dateArrivee, montant: avance, type_paiement: 'Avance', note: 'Avance initiale'
+    }]);
+  }
+
+  closeModal('modalCommande');
+  await syncData();
+  toast('✓ Commande enregistrée', 'success');
+}
+
+async function deleteCommande(id) {
+  if (USER_ROLE !== 'admin') { toast('Action réservée à l\'Admin', 'error'); return; }
+  if (!confirm('Supprimer cette commande ?')) return;
+
+  if (IS_DEMO) {
+    DB.commandes = DB.commandes.filter(c => c.id !== id);
+    DB.paiements = DB.paiements.filter(p => p.commandeId !== id);
+    refreshAll();
+    return;
+  }
+
+  const { error } = await supabaseClient.from('commandes').delete().eq('id', id);
+  if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+  await syncData();
+  toast('Commande supprimée', 'success');
+}
+
+async function savePaiement() {
+  const commandeId = document.getElementById('payCmdId').value;
+  const date = document.getElementById('payDate').value;
+  const montant = parseFloat(document.getElementById('payMontant').value) || 0;
+  const note = document.getElementById('payNote').value.trim();
+
+  if (!commandeId || !date || montant <= 0) { toast('Veuillez remplir tous les champs.', 'error'); return; }
+
+  const id = getNextId('REC', DB.paiements);
+
+  if (IS_DEMO) {
+    DB.paiements.unshift({ id, commandeId, date, montant, note });
+    closeModal('modalPaiement');
+    refreshAll();
+    toast('Paiement enregistré (Démo)', 'success');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('paiements').insert([{
+    id, commande_id: commandeId, date_paiement: date, montant, note
+  }]);
+  if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+
+  closeModal('modalPaiement');
+  await syncData();
+  toast('✓ Paiement enregistré', 'success');
+}
+
+async function saveInterne() {
+  const commandeId = document.getElementById('intCmdId').value;
+  const tailleurId = document.getElementById('intTailleurId').value;
+  const dateCouture = document.getElementById('intDate').value;
+  const fraisTailleur = parseFloat(document.getElementById('intFrais').value) || 0;
+  const autresDepenses = parseFloat(document.getElementById('intAutres').value) || 0;
+
+  if (!commandeId || !tailleurId || !dateCouture) { toast('Veuillez remplir tous les champs.', 'error'); return; }
+
+  if (IS_DEMO) {
+    const t = DB.tailleurs.find(x => x.id === tailleurId);
+    DB.interne.unshift({ id: 'INT-' + Date.now(), commandeId, dateCouture, tailleur: t?.nom_officiel || 'OUMAR', fraisTailleur, autresDepenses });
+    closeModal('modalInterne');
+    refreshAll();
+    toast('Dépense ajoutée (Démo)', 'success');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('gestion_interne').insert([{
+    commande_id: commandeId, tailleur_id: tailleurId, date_couture: dateCouture,
+    frais_tailleur: fraisTailleur, autres_depenses: autresDepenses
+  }]);
+  if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+
+  closeModal('modalInterne');
+  await syncData();
+  toast('✓ Dépense enregistrée', 'success');
+}
+
+
+async function genererBilanHebdoPDF() {
+  const weekStr = document.getElementById('bilanWeek').value;
+  if (!weekStr) { toast('Sélectionnez une semaine.', 'error'); return; }
+  const { start, end } = getWeekRange(weekStr);
+  const f = calcFinances(weekStr);
+
+  const paysWeek = DB.paiements.filter(p => inRange(p.date, start, end));
+  const depsWeek = DB.interne.filter(i => inRange(i.dateCouture, start, end));
+
+  // Calcul créances totales en cours
+  let totalCreances = 0;
+  DB.commandes.forEach(c => {
+    const paye = DB.paiements.filter(p => p.commandeId === c.id).reduce((s, p) => s + p.montant, 0);
+    totalCreances += Math.max(0, c.prixTotal - paye);
+  });
+
+  document.getElementById('repPdfWeek').textContent = weekStr;
+  document.getElementById('repPdfDate').textContent = new Date().toLocaleDateString('fr-FR');
+  document.getElementById('repPdfRecette').textContent = fmt(f.recette);
+  document.getElementById('repPdfSalaires').textContent = fmt(f.salaires);
+  document.getElementById('repPdfAutres').textContent = fmt(f.autres);
+  document.getElementById('repPdfBenefice').textContent = fmt(f.benefice);
+  document.getElementById('repPdfCreances').textContent = fmt(totalCreances);
+
+  document.getElementById('repPdfRecettesBody').innerHTML = paysWeek.map(p => {
+    const c = DB.commandes.find(x => x.id === p.commandeId);
+    return `<tr>
+      <td style="padding:6px; border:1px solid #e2e8f0;">${p.id}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0;">${p.date}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0;">${c ? c.nomClient + ' — ' + c.modele : p.commandeId}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#15803d;">${fmt(p.montant)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" style="padding:6px; border:1px solid #e2e8f0; color:#64748b; text-align:center;">Aucun encaissement cette semaine</td></tr>';
+
+  document.getElementById('repPdfDepensesBody').innerHTML = depsWeek.map(i => {
+    const c = DB.commandes.find(x => x.id === i.commandeId);
+    return `<tr>
+      <td style="padding:6px; border:1px solid #e2e8f0;">${i.dateCouture}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0; font-weight:600;">${i.tailleur}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0;">${c ? c.nomClient + ' (' + c.modele + ')' : i.commandeId}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0; text-align:right;">${fmt(i.fraisTailleur)}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0; text-align:right;">${fmt(i.autresDepenses)}</td>
+      <td style="padding:6px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#dc2626;">${fmt(i.fraisTailleur + i.autresDepenses)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="padding:6px; border:1px solid #e2e8f0; color:#64748b; text-align:center;">Aucune dépense enregistrée cette semaine</td></tr>';
+
+  const qrRepEl = document.getElementById('repPdfQr');
+  if (qrRepEl && window.QRCode) {
+    qrRepEl.innerHTML = '';
+    new QRCode(qrRepEl, { text: `ZELE-BILAN-${weekStr}-NET-${f.benefice}`, width: 54, height: 54 });
+  }
+
+  toast('⟳ Génération du Bilan Hebdomadaire PDF...', '');
+  const element = document.getElementById('weeklyReportPdfTemplate');
+  try {
+    await html2pdf().set({
+      margin: 5,
+      filename: `Bilan_Hebdo_ZELE_${weekStr}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(element).save();
+    toast('✓ Bilan Hebdomadaire PDF téléchargé !', 'success');
+  } catch (e) {
+    toast('Erreur PDF : ' + e.message, 'error');
+  }
+}
+
+async function cloturerSemaine() {
+  const weekStr = document.getElementById('bilanWeek').value;
+  if (!weekStr) return;
+  const [annee, w] = weekStr.split('-W').map(Number);
+  const f = calcFinances(weekStr);
+
+  if (IS_DEMO) {
+    DB.bilans.unshift({ semaine: w, annee, recette: f.recette, depenses_totales: f.depenses, benefice_net: f.benefice, date_cloture: new Date().toISOString().split('T')[0] });
+    renderBilan();
+    toast('Semaine clôturée (Démo)', 'success');
+    return;
+  }
+
+  const { error } = await supabaseClient.from('bilans_hebdomadaires').upsert([{
+    semaine: w, annee, recette: f.recette, salaires: f.salaires,
+    autres_depenses: f.autres, depenses_totales: f.depenses, benefice_net: f.benefice
+  }], { onConflict: 'semaine,annee' });
+
+  if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+  await syncData();
+  toast('✓ Semaine S' + w + '/' + annee + ' clôturée', 'success');
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION & RENDER
+// ═══════════════════════════════════════════════════════
+function showPage(id, el) {
+  if (USER_ROLE !== 'admin' && ['tailleurs', 'interne', 'salaires', 'bilan', 'config'].includes(id)) {
+    toast('Accès réservé à l\'administrateur.', 'error');
+    id = 'dashboard';
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item, .mob-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const mobMatch = document.querySelector(`.mob-item[data-page="${id}"]`);
+  if (mobMatch) mobMatch.classList.add('active');
+  refreshAll();
+}
+
+function openModal(id) {
+  const today = new Date().toISOString().split('T')[0];
+  if (id === 'modalCommande') {
+    document.getElementById('cmdDate').value = today;
+    document.getElementById('cmdClientSelect').innerHTML = '<option value="">— Saisie manuelle —</option>' +
+      DB.clients.map(c => `<option value="${c.id}">${c.nom} (${c.telephone})</option>`).join('');
+  }
+  if (id === 'modalPaiement') {
+    document.getElementById('payDate').value = today;
+    document.getElementById('payCmdId').innerHTML = DB.commandes.map(c => `<option value="${c.id}">${c.id} — ${c.nomClient} (${c.modele})</option>`).join('');
+  }
+  if (id === 'modalInterne') {
+    document.getElementById('intDate').value = today;
+    document.getElementById('intCmdId').innerHTML = DB.commandes.map(c => `<option value="${c.id}">${c.id} — ${c.nomClient}</option>`).join('');
+    document.getElementById('intTailleurId').innerHTML = DB.tailleurs.map(t => `<option value="${t.id}">${t.nom_officiel}</option>`).join('');
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function setDefaultWeeks() {
+  const d = new Date();
+  const onejan = new Date(d.getFullYear(), 0, 1);
+  const w = Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+  const val = `${d.getFullYear()}-W${String(w).padStart(2, '0')}`;
+  ['weekFilter', 'salairesWeek', 'bilanWeek'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+}
+
+function getWeekRange(weekStr) {
+  const [y, w] = weekStr.split('-W').map(Number);
+  const simple = new Date(y, 0, 1 + (w - 1) * 7);
+  const dow = simple.getDay();
+  const monday = new Date(simple);
+  monday.setDate(simple.getDate() - dow + 1);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() - 1);
+  const saturday = new Date(sunday);
+  saturday.setDate(sunday.getDate() + 6);
+  sunday.setHours(0,0,0,0);
+  saturday.setHours(23,59,59,999);
+  return { start: sunday, end: saturday };
+}
+
+function inRange(dateStr, start, end) {
+  if (!dateStr) return false;
+  const d = new Date(dateStr);
+  d.setHours(12,0,0,0);
+  return d >= start && d <= end;
+}
+
+function calcFinances(weekStr) {
+  const { start, end } = getWeekRange(weekStr);
+  const recette = DB.paiements.filter(p => inRange(p.date, start, end)).reduce((s, p) => s + p.montant, 0);
+  const dep = DB.interne.filter(i => inRange(i.dateCouture, start, end));
+  const salaires = dep.reduce((s, i) => s + i.fraisTailleur, 0);
+  const autres = dep.reduce((s, i) => s + i.autresDepenses, 0);
+  return { recette, salaires, autres, depenses: salaires + autres, benefice: recette - (salaires + autres) };
+}
+
+
+function getNextId(prefix, list) {
+  let max = 0;
+  (list || []).forEach(item => {
+    const m = String(item.id || '').match(new RegExp('^' + prefix + '-(\\d+)$'));
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n > max && n < 100000) max = n;
+    }
+  });
+  return prefix + '-' + String(max + 1).padStart(4, '0');
+}
+
+function fmt(n) { return new Intl.NumberFormat('fr-FR').format(n || 0) + ' XAF'; }
+
+
+// ═══════════════════════════════════════════════════════
+//  ÉQUIPE & BADGES TAILLEURS (CRUD + ID CARD PDF)
+// ═══════════════════════════════════════════════════════
+let currentTailleurPhotoData = '';
+
+function openTailleurModal(id = null) {
+  currentTailleurPhotoData = '';
+  document.getElementById('tlrPhotoInput').value = '';
+  document.getElementById('tlrPhotoPreviewWrap').style.display = 'none';
+
+  if (id) {
+    const t = DB.tailleurs.find(x => String(x.id) === String(id));
+    if (!t) return;
+    document.getElementById('modalTailleurTitle').textContent = 'Modifier Tailleur';
+    document.getElementById('tlrEditId').value = t.id;
+    document.getElementById('tlrMatricule').value = t.matricule || '';
+    document.getElementById('tlrSpecialite').value = t.specialite || 'Tailleur';
+    document.getElementById('tlrNom').value = t.nom_officiel || '';
+    document.getElementById('tlrTel').value = t.telephone || '';
+    if (t.photo_url) {
+      currentTailleurPhotoData = t.photo_url;
+      document.getElementById('tlrPhotoPreview').src = t.photo_url;
+      document.getElementById('tlrPhotoPreviewWrap').style.display = 'flex';
+    }
+  } else {
+    document.getElementById('modalTailleurTitle').textContent = 'Nouveau Tailleur';
+    document.getElementById('tlrEditId').value = '';
+    const nextNum = String(DB.tailleurs.length + 1).padStart(4, '0');
+    document.getElementById('tlrMatricule').value = 'TLR-' + nextNum;
+    document.getElementById('tlrSpecialite').value = 'Tailleur';
+    document.getElementById('tlrNom').value = '';
+    document.getElementById('tlrTel').value = '';
+  }
+  document.getElementById('modalTailleur').classList.add('open');
+}
+
+function handleTailleurPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxDim = 240;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
+      else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      currentTailleurPhotoData = canvas.toDataURL('image/jpeg', 0.85);
+      document.getElementById('tlrPhotoPreview').src = currentTailleurPhotoData;
+      document.getElementById('tlrPhotoPreviewWrap').style.display = 'flex';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearTailleurPhoto() {
+  currentTailleurPhotoData = '';
+  document.getElementById('tlrPhotoInput').value = '';
+  document.getElementById('tlrPhotoPreviewWrap').style.display = 'none';
+}
+
+async function saveTailleur() {
+  const editId = document.getElementById('tlrEditId').value;
+  const matricule = document.getElementById('tlrMatricule').value.trim();
+  const specialite = document.getElementById('tlrSpecialite').value;
+  const nom_officiel = document.getElementById('tlrNom').value.trim().toUpperCase();
+  const telephone = document.getElementById('tlrTel').value.trim();
+
+  if (!nom_officiel) { toast('Le nom du tailleur est obligatoire.', 'error'); return; }
+
+  const payload = {
+    matricule,
+    specialite,
+    nom_officiel,
+    telephone,
+    photo_url: currentTailleurPhotoData || null,
+    actif: true
+  };
+
+  if (IS_DEMO) {
+    if (editId) {
+      const idx = DB.tailleurs.findIndex(x => String(x.id) === String(editId));
+      if (idx >= 0) DB.tailleurs[idx] = { ...DB.tailleurs[idx], ...payload };
+    } else {
+      DB.tailleurs.push({ id: String(Date.now()), ...payload });
+    }
+    closeModal('modalTailleur');
+    refreshAll();
+    toast('✓ Tailleur enregistré (Démo)', 'success');
+    return;
+  }
+
+  let res;
+  if (editId) {
+    res = await supabaseClient.from('tailleurs').update(payload).eq('id', editId);
+  } else {
+    res = await supabaseClient.from('tailleurs').insert([payload]);
+  }
+
+  if (res.error) { toast('Erreur : ' + res.error.message, 'error'); return; }
+  if (telephone) localStorage.setItem('zele_tel_' + nom_officiel, telephone);
+  closeModal('modalTailleur');
+  await syncData();
+  toast('✓ Fiche tailleur enregistrée', 'success');
+}
+
+async function deleteTailleur(id) {
+  if (USER_ROLE !== 'admin') return;
+  if (!confirm('Supprimer ce tailleur de la liste ?')) return;
+  if (IS_DEMO) {
+    DB.tailleurs = DB.tailleurs.filter(x => String(x.id) !== String(id));
+    refreshAll();
+    return;
+  }
+  const { error } = await supabaseClient.from('tailleurs').delete().eq('id', id);
+  if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+  await syncData();
+  toast('Tailleur supprimé', 'success');
+}
+
+function renderTailleurs() {
+  const tbody = document.getElementById('tailleursBody');
+  if (!tbody) return;
+  tbody.innerHTML = DB.tailleurs.map((t, idx) => {
+    const mat = t.matricule || ('TLR-' + String(idx + 1).padStart(4, '0'));
+    const avatar = t.photo_url
+      ? `<img src="${t.photo_url}" style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid var(--gold);">`
+      : `<div style="width:38px; height:38px; border-radius:50%; background:#12100e; color:var(--gold); border:1.5px solid var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700;">${(t.nom_officiel || 'T')[0]}</div>`;
+    return `<tr>
+      <td>${avatar}</td>
+      <td class="mono" style="font-size:11.5px; color:var(--gold-dark); font-weight:600;">${mat}</td>
+      <td><strong>${t.nom_officiel}</strong></td>
+      <td><span class="badge badge-en-cours">${t.specialite || 'Tailleur'}</span></td>
+      <td class="mono">${t.telephone || '—'}</td>
+      <td>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="genererBadgeTailleur('${t.id}')">🪪 Badge ID PDF</button>
+          <button class="btn btn-outline btn-sm" onclick="openTailleurModal('${t.id}')">✎ Modifier</button>
+          ${t.telephone ? `<button class="btn btn-whatsapp btn-sm" onclick="openWhatsApp('${t.telephone}', 'Bonjour ${t.nom_officiel}, voici votre carte professionnelle ZELE COUTURE.')">💬</button>` : ''}
+          <button class="btn btn-danger btn-sm" onclick="deleteTailleur('${t.id}')">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Aucun tailleur enregistré</td></tr>';
+}
+
+async function genererBadgeTailleur(id) {
+  const idx = DB.tailleurs.findIndex(x => String(x.id) === String(id));
+  const t = DB.tailleurs[idx];
+  if (!t) return;
+
+  const mat = t.matricule || ('TLR-' + String(idx + 1).padStart(4, '0'));
+  document.getElementById('idCardNom').textContent = t.nom_officiel;
+  document.getElementById('idCardSpec').textContent = t.specialite || 'Tailleur';
+  document.getElementById('idCardMat').textContent = mat;
+  document.getElementById('idCardTel').textContent = t.telephone || 'Atelier ZELE';
+
+  const photoBox = document.getElementById('idCardPhotoBox');
+  if (t.photo_url) {
+    photoBox.innerHTML = `<img src="${t.photo_url}" style="width:100%; height:100%; object-fit:cover;">`;
+  } else {
+    photoBox.innerHTML = `<span style="color: #c9a84c; font-size: 32px; font-weight: 700; font-family: Georgia, serif;">${(t.nom_officiel || 'Z')[0]}</span>`;
+  }
+
+  const qrEl = document.getElementById('idCardQr');
+  if (qrEl && window.QRCode) {
+    qrEl.innerHTML = '';
+    new QRCode(qrEl, { text: `ZELE-STAFF-${mat}-${t.nom_officiel}`, width: 46, height: 46 });
+  }
+
+  toast('⟳ Génération du Badge ID Card PDF...', '');
+  const element = document.getElementById('tailorIdCardTemplate');
+  try {
+    await html2pdf().set({
+      margin: 5,
+      filename: `Badge_ID_${mat}_${t.nom_officiel}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+    }).from(element).save();
+    toast('✓ Badge ID Card téléchargé !', 'success');
+  } catch (e) {
+    toast('Erreur PDF : ' + e.message, 'error');
+  }
+}
+
+function refreshAll() {
+  refreshDashboard();
+  renderClients();
+  renderCommandes();
+  renderPaiements();
+  renderInterne();
+  renderTailleurs();
+  renderSalaires();
+  renderBilan();
+}
+
+function refreshDashboard() {
+  const weekStr = document.getElementById('weekFilter').value;
+  if (!weekStr) return;
+  const f = calcFinances(weekStr);
+  document.getElementById('kpiRecette').textContent = fmt(f.recette);
+  document.getElementById('kpiDepenses').textContent = fmt(f.depenses);
+  document.getElementById('kpiBenefice').textContent = fmt(f.benefice);
+  document.getElementById('sidebarBenefice').textContent = fmt(f.benefice);
+  document.getElementById('kpiCommandes').textContent = DB.commandes.filter(c => c.statut === 'En_Cours').length;
+
+  // Alertes RDV & Retards
+  const todayStr = new Date().toISOString().split('T')[0];
+  const tom = new Date(); tom.setDate(tom.getDate() + 1);
+  const tomorrowStr = tom.toISOString().split('T')[0];
+
+  const actives = DB.commandes.filter(c => c.statut !== 'Terminé' && c.rendezVous);
+  const retards = actives.filter(c => c.rendezVous < todayStr);
+  const proches = actives.filter(c => c.rendezVous === todayStr || c.rendezVous === tomorrowStr);
+  const totalAlerts = retards.length + proches.length;
+
+  document.getElementById('alertCountBadge').textContent = totalAlerts + ' alerte(s)';
+  const alertsEl = document.getElementById('dashAlertsBody');
+  if (totalAlerts === 0) {
+    alertsEl.innerHTML = '<span style="color:var(--muted); font-size:12.5px;">✓ Aucun retard ni livraison urgente pour aujourd\'hui ou demain.</span>';
+  } else {
+    let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
+    retards.forEach(c => {
+      html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--danger-bg); border-radius:8px; color:var(--danger); font-size:12.5px;">
+        <span><strong>🔴 RETARD (${c.rendezVous})</strong> — ${c.nomClient} (${c.modele}) • Étape : <strong>${c.etape || 'En cours'}</strong></span>
+        <button class="btn btn-sm btn-outline" onclick="showPage('commandes')">Voir</button>
+      </div>`;
+    });
+    proches.forEach(c => {
+      const label = c.rendezVous === todayStr ? "Aujourd'hui" : "Demain";
+      html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--gold-soft); border-radius:8px; color:var(--gold-dark); font-size:12.5px;">
+        <span><strong>🟡 À livrer ${label}</strong> — ${c.nomClient} (${c.modele}) • Étape : <strong>${c.etape || 'En cours'}</strong></span>
+        <button class="btn btn-sm btn-outline" onclick="showPage('commandes')">Voir</button>
+      </div>`;
+    });
+    html += '</div>';
+    alertsEl.innerHTML = html;
+  }
+
+
+  document.getElementById('dashCommandes').innerHTML = `<table><tbody>${
+    DB.commandes.slice(0, 5).map(c => `<tr><td><strong>${c.nomClient}</strong><br><span style="font-size:11px;color:var(--muted)">${c.modele}</span></td><td>
+        <select onchange="updateEtape('${c.id}', this.value)" style="padding:4px 8px; font-size:11.5px; border-radius:6px; width:auto; font-weight:600; background:${c.etape==='Prête'?'var(--success-bg)':'var(--gold-soft)'}; color:${c.etape==='Prête'?'var(--success)':'var(--gold-dark)'}; border-color:transparent;">
+          <option value="Coupe" ${c.etape==='Coupe'?'selected':''}>✂️ Coupe</option>
+          <option value="Couture" ${c.etape==='Couture'?'selected':''}>🧵 Couture</option>
+          <option value="Broderie" ${c.etape==='Broderie'?'selected':''}>✨ Broderie</option>
+          <option value="Repassage" ${c.etape==='Repassage'?'selected':''}>♨️ Repassage</option>
+          <option value="Prête" ${c.etape==='Prête'?'selected':''}>✓ Prête</option>
+        </select>
+      </td><td class="amount-neu">${fmt(c.prixTotal)}</td></tr>`).join('') || '<tr><td style="color:var(--muted)">Aucune commande</td></tr>'
+  }</tbody></table>`;
+
+  document.getElementById('dashPaiements').innerHTML = `<table><tbody>${
+    DB.paiements.slice(0, 5).map(p => {
+      const c = DB.commandes.find(x => x.id === p.commandeId);
+      return `<tr><td>${c ? c.nomClient : p.commandeId}</td><td style="color:var(--muted)">${p.date}</td><td class="amount-pos">${fmt(p.montant)}</td></tr>`;
+    }).join('') || '<tr><td style="color:var(--muted)">Aucun paiement</td></tr>'
+  }</tbody></table>`;
+}
+
+function renderCommandes() {
+  const q = (document.getElementById('searchCommandes').value || '').toLowerCase();
+  const rows = DB.commandes.filter(c => !q || c.nomClient.toLowerCase().includes(q) || c.modele.toLowerCase().includes(q));
+  document.getElementById('commandesBody').innerHTML = rows.map(c => {
+    const paye = DB.paiements.filter(p => p.commandeId === c.id).reduce((s, p) => s + p.montant, 0);
+    const reste = Math.max(0, c.prixTotal - paye);
+    const pct = c.prixTotal > 0 ? Math.min(100, Math.round(paye / c.prixTotal * 100)) : 0;
+    return `<tr>
+      <td class="mono" style="font-size:11px;color:var(--muted)">${c.id}</td>
+      <td>${c.dateArrivee}</td>
+      <td><strong>${c.nomClient}</strong></td>
+      <td>${c.modele}</td>
+      <td class="amount-neu">${fmt(c.prixTotal)}</td>
+      <td><span class="amount-pos">${fmt(paye)}</span><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></td>
+      <td class="${reste>0?'amount-neg':'amount-neu'}">${fmt(reste)}</td>
+      <td>
+        <select onchange="updateEtape('${c.id}', this.value)" style="padding:4px 8px; font-size:11.5px; border-radius:6px; width:auto; font-weight:600; background:${c.etape==='Prête'?'var(--success-bg)':'var(--gold-soft)'}; color:${c.etape==='Prête'?'var(--success)':'var(--gold-dark)'}; border-color:transparent;">
+          <option value="Coupe" ${c.etape==='Coupe'?'selected':''}>✂️ Coupe</option>
+          <option value="Couture" ${c.etape==='Couture'?'selected':''}>🧵 Couture</option>
+          <option value="Broderie" ${c.etape==='Broderie'?'selected':''}>✨ Broderie</option>
+          <option value="Repassage" ${c.etape==='Repassage'?'selected':''}>♨️ Repassage</option>
+          <option value="Prête" ${c.etape==='Prête'?'selected':''}>✓ Prête</option>
+        </select>
+      </td>
+      <td>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn btn-whatsapp btn-sm" onclick="envoyerRecuWhatsApp('${c.id}')" title="Envoyer reçu sur WhatsApp">📲 Reçu</button>
+          ${c.statut !== 'Terminé' ? `<button class="btn btn-outline btn-sm" onclick="marquerPreteEtNotifier('${c.id}')" title="Marquer prête et notifier">✓ Prête</button>` : ''}
+          ${USER_ROLE==='admin'?`<button class="btn btn-danger btn-sm" onclick="deleteCommande('${c.id}')">✕</button>`:''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Aucune commande</td></tr>';
+}
+
+function renderPaiements() {
+  document.getElementById('paiementsBody').innerHTML = DB.paiements.map(p => {
+    const c = DB.commandes.find(x => x.id === p.commandeId);
+    return `<tr>
+      <td class="mono" style="font-size:11px;color:var(--muted)">${p.id}</td>
+      <td>${p.commandeId}</td>
+      <td><strong>${c ? c.nomClient : '—'}</strong></td>
+      <td>${p.date}</td>
+      <td class="amount-pos">${fmt(p.montant)}</td>
+      <td style="color:var(--muted)">${p.note || '—'}</td>
+      <td><button class="btn btn-whatsapp btn-sm" onclick="envoyerRecuWhatsApp('${p.commandeId}', ${p.montant}, '${p.id}')">📲 Reçu WhatsApp</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Aucun paiement</td></tr>';
+}
+
+function renderInterne() {
+  document.getElementById('interneBody').innerHTML = DB.interne.map(i => {
+    const c = DB.commandes.find(x => x.id === i.commandeId);
+    return `<tr>
+      <td class="mono" style="font-size:11px;color:var(--muted)">${i.commandeId}</td>
+      <td>${c ? c.nomClient + ' (' + c.modele + ')' : '—'}</td>
+      <td>${i.dateCouture}</td>
+      <td><strong>${i.tailleur}</strong></td>
+      <td class="amount-neu">${fmt(i.fraisTailleur)}</td>
+      <td class="amount-neu">${fmt(i.autresDepenses)}</td>
+      <td class="amount-neg">${fmt(i.fraisTailleur + i.autresDepenses)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Aucune dépense</td></tr>';
+}
+
+function renderSalaires() {
+  const weekStr = document.getElementById('salairesWeek').value;
+  if (!weekStr) return;
+  const { start, end } = getWeekRange(weekStr);
+  const map = {};
+  DB.interne.filter(i => inRange(i.dateCouture, start, end)).forEach(i => {
+    if (!map[i.tailleur]) map[i.tailleur] = { count: 0, total: 0 };
+    map[i.tailleur].count++;
+    map[i.tailleur].total += i.fraisTailleur;
+  });
+  document.getElementById('salairesBody').innerHTML = Object.entries(map).map(([nom, d]) => `
+    <tr>
+      <td><strong>${nom}</strong></td>
+      <td>${d.count}</td>
+      <td class="amount-neg">${fmt(d.total)}</td>
+      <td><button class="btn btn-whatsapp btn-sm" onclick="genererFichePaieTailleur('${nom}')">📲 Fiche de paie PDF</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">Aucune production cette semaine</td></tr>';
+}
+
+function renderBilan() {
+  const weekStr = document.getElementById('bilanWeek').value;
+  if (weekStr) {
+    const f = calcFinances(weekStr);
+    document.getElementById('bilanRecette').textContent = fmt(f.recette);
+    document.getElementById('bilanDepenses').textContent = fmt(f.depenses);
+    document.getElementById('bilanBenefice').textContent = fmt(f.benefice);
+  }
+  document.getElementById('bilanHistoryBody').innerHTML = DB.bilans.map(b => `
+    <tr>
+      <td>S${b.semaine} / ${b.annee}</td>
+      <td class="amount-pos">${fmt(b.recette)}</td>
+      <td class="amount-neg">${fmt(b.depenses_totales)}</td>
+      <td class="amount-neu">${fmt(b.benefice_net)}</td>
+      <td>${b.date_cloture}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Aucun bilan clôturé</td></tr>';
+}
+
+function saveConfig() {
+  SUPABASE_URL = document.getElementById('cfgUrl').value.trim();
+  SUPABASE_KEY = document.getElementById('cfgKey').value.trim();
+  localStorage.setItem('zele_sb_url', SUPABASE_URL);
+  localStorage.setItem('zele_sb_key', SUPABASE_KEY);
+  initSupabase();
+  toast('✓ Configuration enregistrée', 'success');
+}
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toaster').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+</script>
+</body>
+</html>
