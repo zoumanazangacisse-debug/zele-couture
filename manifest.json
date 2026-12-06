@@ -1,0 +1,16 @@
+{
+  "name": "ZELE COUTURE – Gestion d'Atelier",
+  "short_name": "ZELE COUTURE",
+  "start_url": "/zele-couture/",
+  "scope": "/zele-couture/",
+  "display": "standalone",
+  "background_color": "#12100e",
+  "theme_color": "#12100e",
+  "icons": [
+    {
+      "src": "https://zoumanazangacisse-debug.github.io/zele-couture/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
