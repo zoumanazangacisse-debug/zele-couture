@@ -517,15 +517,11 @@
       </div>
       <div id="loginError" style="display:none; color:var(--danger); font-size:12px; margin-bottom:1rem; text-align:center;"></div>
       <button type="submit" id="btnLogin" class="btn btn-gold" style="width:100%;">
-        Connexion Supabase
+        Se connecter
       </button>
     </form>
 
-    <div class="divider">OU</div>
 
-    <button type="button" onclick="startDemoMode()" class="btn btn-outline" style="width:100%;">
-      Explorer en Mode Démo (hors-ligne)
-    </button>
   </div>
 </div>
 
@@ -1517,7 +1513,7 @@ async function doLogin() {
     errEl.style.display = 'block';
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Connexion Supabase';
+    btn.textContent = 'Se connecter';
   }
 }
 
