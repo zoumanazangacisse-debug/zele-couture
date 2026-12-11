@@ -6,35 +6,36 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZELE COUTURE">
-<meta name="theme-color" content="#12100e">
+<meta name="theme-color" content="#0f0d0b">
 <link id="appleTouchIcon" rel="apple-touch-icon" href="">
 <link id="pwaManifest" rel="manifest" href="manifest.json">
-  <title>ZELE COUTURE – Gestion d'Atelier</title>
+<title>ZELE COUTURE – Gestion d'Atelier</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root {
-    --bg: #f6f5f0;
-    --surface: #ffffff;
-    --surface-2: #f1efe9;
-    --sidebar: #12100e;
-    --sidebar-card: #1c1916;
-    --border: #e5e1d8;
-    --text: #181615;
-    --muted: #6e685f;
-    --gold: #c9a84c;
+    --bg: #0f0d0b;
+    --bg-gradient: radial-gradient(circle at 15% 10%, #241d15 0%, #120f0c 45%, #0a0908 100%);
+    --surface: rgba(28, 24, 20, 0.72);
+    --surface-solid: #1b1713;
+    --surface-2: rgba(255, 255, 255, 0.04);
+    --sidebar: rgba(16, 14, 12, 0.92);
+    --border: rgba(201, 168, 76, 0.18);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --text: #f5f2eb;
+    --muted: #9e9689;
+    --gold: #d4b254;
+    --gold-bright: #ebd07a;
     --gold-dark: #a8862d;
-    --gold-soft: #fbf6e8;
-    --success: #15803d;
-    --success-bg: #dcfce7;
-    --danger: #dc2626;
-    --danger-bg: #fee2e2;
-    --info: #1d4ed8;
-    --info-bg: #dbeafe;
-    --radius: 12px;
-    --shadow: 0 2px 8px rgba(18, 16, 14, 0.05);
+    --gold-soft: rgba(212, 178, 84, 0.14);
+    --success: #34d399;
+    --success-bg: rgba(16, 185, 129, 0.14);
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --radius: 16px;
+    --glass-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.45);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -42,6 +43,8 @@
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--bg);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
     color: var(--text);
     min-height: 100vh;
     font-size: 13.5px;
@@ -51,11 +54,27 @@
   .mono { font-family: 'JetBrains Mono', monospace; }
   .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
 
+  /* ── GLASSMORPHISM CARDS & HOVER MOTION ── */
+  .glass-card {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .glass-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212, 178, 84, 0.38);
+    box-shadow: 0 18px 38px -6px rgba(0, 0, 0, 0.55), 0 0 20px rgba(212, 178, 84, 0.08);
+  }
+
   /* ── LOGIN SCREEN ── */
   #loginScreen {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at top, #231f1b 0%, #12100e 100%);
+    background: radial-gradient(circle at 50% 20%, #2a2117 0%, #0d0b09 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -64,18 +83,20 @@
   }
 
   .login-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    background: rgba(24, 20, 17, 0.85);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(212, 178, 84, 0.32);
+    border-radius: 20px;
     padding: 2.5rem 2rem;
     width: 100%;
     max-width: 400px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.75);
   }
 
   .login-logo {
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
     margin: 0 auto 1rem;
     border-radius: 50%;
     background: #12100e;
@@ -84,18 +105,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
+    font-size: 30px;
     font-weight: 700;
     font-family: 'Cormorant Garamond', serif;
+    box-shadow: 0 0 24px rgba(212, 178, 84, 0.25);
   }
 
   .login-title {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 1.75rem;
+    font-size: 1.85rem;
     font-weight: 700;
     text-align: center;
-    color: var(--text);
-    letter-spacing: 0.08em;
+    color: #ffffff;
+    letter-spacing: 0.1em;
   }
 
   .login-sub {
@@ -108,105 +130,117 @@
 
   .field-label {
     display: block;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    color: var(--text);
+    color: #d6d0c4;
     margin-bottom: 6px;
   }
 
   input, select, textarea {
     width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
+    background: rgba(15, 13, 11, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
     padding: 9px 12px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-family: inherit;
     font-size: 13px;
     outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   input:focus, select:focus, textarea:focus {
     border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
+    box-shadow: 0 0 0 3px rgba(212, 178, 84, 0.2);
   }
+
+  select option { background: #181512; color: #fff; }
 
   .btn {
     padding: 9px 16px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     border: none;
-    transition: all 0.15s;
+    transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
   }
 
-  .btn-gold { background: linear-gradient(135deg, #d4b254 0%, #b58f30 100%); color: #12100e; }
-  .btn-gold:hover { filter: brightness(1.06); }
-
-  .btn-dark { background: #12100e; color: #ffffff; }
-  .btn-dark:hover { background: #292521; }
-
-  .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
-  .btn-outline:hover { background: var(--surface-2); }
-
-  .btn-whatsapp { background: var(--success-bg); border: 1px solid #bbf7d0; color: var(--success); }
-  .btn-whatsapp:hover { background: var(--success); color: #fff; }
-
-  .btn-danger { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger); }
-  .btn-danger:hover { background: var(--danger); color: #fff; }
-
-  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 6px; }
-
-  .divider {
-    display: flex;
-    align-items: center;
-    text-align: center;
-    color: var(--muted);
-    font-size: 11px;
-    margin: 1.25rem 0;
+  .btn-gold {
+    background: linear-gradient(135deg, #e5c365 0%, #b8902c 100%);
+    color: #12100e;
+    box-shadow: 0 4px 14px rgba(212, 178, 84, 0.28);
   }
-  .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border); }
-  .divider:not(:empty)::before { margin-right: 0.75rem; }
-  .divider:not(:empty)::after { margin-left: 0.75rem; }
+  .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  .btn-dark {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+  .btn-dark:hover { background: rgba(255, 255, 255, 0.14); }
+
+  .btn-outline {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e5e0d5;
+  }
+  .btn-outline:hover { background: rgba(212, 178, 84, 0.14); border-color: var(--gold); color: #fff; }
+
+  .btn-whatsapp {
+    background: var(--success-bg);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: var(--success);
+  }
+  .btn-whatsapp:hover { background: #10b981; color: #0f0d0b; }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    color: var(--danger);
+  }
+  .btn-danger:hover { background: #ef4444; color: #fff; }
+
+  .btn-sm { padding: 6px 11px; font-size: 11.5px; border-radius: 8px; }
 
   /* ── APP SHELL ── */
   #appLayout { display: none; min-height: 100vh; }
 
   .shell {
     display: grid;
-    grid-template-columns: 250px 1fr;
+    grid-template-columns: 255px 1fr;
     min-height: 100vh;
   }
 
   /* ── SIDEBAR ── */
   aside {
     background: var(--sidebar);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     color: #d6d0c4;
-    padding: 1.25rem 0.9rem;
+    padding: 1.35rem 0.95rem;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid rgba(201, 168, 76, 0.15);
+    border-right: 1px solid var(--border);
   }
 
   .sidebar-brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0.5rem 0.5rem 1.25rem;
+    padding: 0.4rem 0.5rem 1.25rem;
     border-bottom: 1px solid rgba(255,255,255,0.08);
     margin-bottom: 0.75rem;
   }
 
   .brand-circle {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     background: #12100e;
     border: 2px solid var(--gold);
@@ -215,14 +249,15 @@
     align-items: center;
     justify-content: center;
     font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 700;
     flex-shrink: 0;
+    box-shadow: 0 0 15px rgba(212, 178, 84, 0.22);
   }
 
   .brand-title {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: #ffffff;
@@ -249,46 +284,41 @@
     align-items: center;
     gap: 10px;
     padding: 0.65rem 0.9rem;
-    border-radius: 10px;
+    border-radius: 11px;
     cursor: pointer;
     color: #b8b0a4;
     font-size: 13px;
     font-weight: 500;
-    transition: all 0.15s;
+    transition: all 0.18s;
     margin-bottom: 3px;
   }
-  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); transform: translateX(2px); }
   .nav-item.active {
     color: #12100e;
-    background: linear-gradient(135deg, #e2c164 0%, #c9a84c 100%);
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba(201, 168, 76, 0.25);
+    background: linear-gradient(135deg, #e7c66b 0%, #c9a84c 100%);
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(201, 168, 76, 0.28);
   }
 
-  .sidebar-footer {
-    margin-top: auto;
-    padding-top: 1rem;
-  }
+  .sidebar-footer { margin-top: auto; padding-top: 1rem; }
 
   .sidebar-box {
-    padding: 0.9rem 1rem;
-    background: var(--sidebar-card);
-    border: 1px solid rgba(201, 168, 76, 0.25);
-    border-radius: 10px;
+    padding: 0.95rem 1rem;
+    background: rgba(212, 178, 84, 0.08);
+    border: 1px solid rgba(212, 178, 84, 0.28);
+    border-radius: 12px;
     margin-bottom: 0.75rem;
   }
 
   /* ── MAIN AREA & TOPBAR ── */
-  .main-wrap {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
+  .main-wrap { display: flex; flex-direction: column; min-width: 0; }
 
   header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 0.75rem 2rem;
+    background: rgba(18, 15, 12, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.85rem 2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -298,7 +328,7 @@
     z-index: 100;
   }
 
-  .greeting-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .greeting-title { font-size: 1.05rem; font-weight: 700; color: #ffffff; }
   .greeting-sub { font-size: 11.5px; color: var(--muted); }
 
   .header-pills { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -309,19 +339,20 @@
     gap: 6px;
     padding: 6px 12px;
     border-radius: 99px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e0d5;
   }
 
-  .pill-online { background: var(--success-bg); border-color: #bbf7d0; color: var(--success); font-weight: 600; }
-  .pill-gold { background: var(--gold-soft); border-color: #ead79c; color: var(--gold-dark); font-weight: 600; }
+  .pill-online { background: var(--success-bg); border-color: rgba(52, 211, 153, 0.35); color: var(--success); font-weight: 600; }
+  .pill-gold { background: var(--gold-soft); border-color: rgba(212, 178, 84, 0.35); color: var(--gold-bright); font-weight: 600; }
 
   main { padding: 1.75rem 2rem; overflow-y: auto; }
   .page { display: none; }
-  .page.active { display: block; }
+  .page.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
   .page-header {
     display: flex;
@@ -332,85 +363,142 @@
     gap: 1rem;
   }
 
-  .page-title { font-size: 1.5rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+  }
   .page-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-  /* ── KPI CARDS ── */
+  /* ── KPI CARDS (GLASSY GRADIENT ACCENTS) ── */
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
+    gap: 1.1rem;
     margin-bottom: 1.5rem;
   }
 
   .kpi-card {
     background: var(--surface);
-    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius);
     padding: 1.25rem;
-    box-shadow: var(--shadow);
+    box-shadow: var(--glass-shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease;
   }
-  .kpi-card.highlight {
-    background: linear-gradient(135deg, #1b1815 0%, #2a241d 100%);
-    color: #fff;
-    border-color: var(--gold);
-  }
-  .kpi-card.highlight .kpi-label { color: #d6c594; }
-  .kpi-card.highlight .kpi-value { color: var(--gold); }
-  .kpi-card.highlight .kpi-sub { color: #b5ab9e; }
+  .kpi-card:hover { transform: translateY(-4px); border-color: rgba(212, 178, 84, 0.35); }
 
-  .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
-  .kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; font-weight: 700; color: var(--text); }
-  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .kpi-card.highlight {
+    background: linear-gradient(145deg, rgba(212, 178, 84, 0.2) 0%, rgba(28, 24, 20, 0.85) 100%);
+    border-color: rgba(212, 178, 84, 0.45);
+  }
+  .kpi-card.kpi-green {
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.14) 0%, rgba(28, 24, 20, 0.85) 100%);
+    border-color: rgba(52, 211, 153, 0.28);
+  }
+  .kpi-card.kpi-red {
+    background: linear-gradient(145deg, rgba(239, 68, 68, 0.14) 0%, rgba(28, 24, 20, 0.85) 100%);
+    border-color: rgba(248, 113, 113, 0.28);
+  }
+
+  .kpi-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+  .kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 1.38rem; font-weight: 700; color: #ffffff; }
+  .kpi-card.highlight .kpi-value { color: var(--gold-bright); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* ── TEAM MINI CARDS (V35 INSPIRED) ── */
+  .team-cards-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.85rem;
+    padding: 1.1rem;
+  }
+  .team-mini-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 0.85rem 0.75rem;
+    text-align: center;
+    transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+  }
+  .team-mini-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    background: rgba(212, 178, 84, 0.07);
+  }
+  .status-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+  .chip-prod { background: var(--gold-soft); color: var(--gold-bright); border: 1px solid rgba(212,178,84,0.3); }
+  .chip-act { background: var(--success-bg); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
 
   /* ── SECTIONS & TABLES ── */
   .section {
     background: var(--surface);
-    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius);
     margin-bottom: 1.5rem;
-    box-shadow: var(--shadow);
+    box-shadow: var(--glass-shadow);
     overflow: hidden;
   }
 
-  .section-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-  .section-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .section-head {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title { font-size: 13.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.01em; }
 
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
   th {
-    background: var(--surface-2);
+    background: rgba(255, 255, 255, 0.03);
     padding: 0.75rem 1rem;
     text-align: left;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: var(--muted);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-subtle);
   }
-  td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; color: #ece7dd; }
   tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: #faf9f6; }
+  tbody tr:hover { background: rgba(255, 255, 255, 0.035); }
 
   .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; }
-  .badge-en-cours { background: var(--gold-soft); color: var(--gold-dark); }
+  .badge-en-cours { background: var(--gold-soft); color: var(--gold-bright); }
   .badge-termine { background: var(--success-bg); color: var(--success); }
 
   .amount-pos { color: var(--success); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
   .amount-neg { color: var(--danger); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-  .amount-neu { color: var(--text); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .amount-neu { color: #ffffff; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
 
-  .progress-bar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 4px; width: 90px; }
-  .progress-fill { height: 100%; background: var(--gold); }
+  .progress-bar { height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; margin-top: 5px; width: 90px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-bright)); }
 
   /* ── MODALS ── */
   .modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(18, 16, 14, 0.55);
-    backdrop-filter: blur(3px);
+    background: rgba(8, 7, 6, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     z-index: 1000;
     align-items: center;
     justify-content: center;
@@ -419,29 +507,28 @@
   .modal-overlay.open { display: flex; }
 
   .modal {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    background: #1b1713;
+    border: 1px solid rgba(212, 178, 84, 0.35);
+    border-radius: 16px;
     width: 100%;
     max-width: 560px;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
   }
-  .modal-head { padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-  .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
-  .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .modal-head { padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 1.1rem; font-weight: 700; color: #ffffff; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.5rem; }
   .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; padding: 1.5rem; }
   .full { grid-column: 1 / -1; }
-  .modal-actions { padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--surface-2); display: flex; justify-content: flex-end; gap: 10px; }
+  .modal-actions { padding: 1rem 1.5rem; border-top: 1px solid var(--border-subtle); background: rgba(0, 0, 0, 0.25); display: flex; justify-content: flex-end; gap: 10px; }
 
   /* ── TOASTER ── */
   #toaster { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
-  .toast { background: #12100e; color: #fff; padding: 0.75rem 1.25rem; border-radius: 8px; font-size: 12.5px; font-weight: 500; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2); border-left: 4px solid var(--gold); }
+  .toast { background: #1d1915; color: #fff; padding: 0.75rem 1.25rem; border-radius: 10px; font-size: 12.5px; font-weight: 500; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5); border: 1px solid var(--border); border-left: 4px solid var(--gold); }
   .toast.success { border-left-color: var(--success); }
   .toast.error { border-left-color: var(--danger); }
-
 
   /* ── MOBILE BOTTOM NAV & RESPONSIVE ── */
   #mobileNav {
@@ -450,8 +537,10 @@
     bottom: 0;
     left: 0;
     right: 0;
-    background: var(--sidebar);
-    border-top: 1px solid rgba(201, 168, 76, 0.25);
+    background: rgba(16, 14, 12, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(212, 178, 84, 0.25);
     z-index: 900;
     padding: 6px 4px;
     overflow-x: auto;
@@ -466,7 +555,7 @@
     justify-content: center;
     gap: 3px;
     padding: 6px 4px;
-    border-radius: 8px;
+    border-radius: 10px;
     color: #b8b0a4;
     font-size: 10px;
     font-weight: 500;
@@ -474,7 +563,7 @@
     white-space: nowrap;
   }
   .mob-item.active {
-    background: linear-gradient(135deg, #e2c164 0%, #c9a84c 100%);
+    background: linear-gradient(135deg, #e7c66b 0%, #c9a84c 100%);
     color: #12100e;
     font-weight: 700;
   }
@@ -489,10 +578,188 @@
     .kpi-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     .kpi-value { font-size: 1.15rem; }
     .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
-    #page-dashboard > div[style*="grid-template-columns: 1fr 1fr"] {
-      grid-template-columns: 1fr !important;
-    }
+    .dash-split-grid { grid-template-columns: 1fr !important; }
     #toaster { bottom: 4.8rem; right: 1rem; left: 1rem; }
+  }
+
+  /* ── LIGHT MODE (ATELIER CLAIR) ── */
+  body.light-mode {
+    --bg: #f6f4ee;
+    --bg-gradient: radial-gradient(circle at 15% 10%, #ffffff 0%, #f4f1e8 50%, #ece7dc 100%);
+    --surface: rgba(255, 255, 255, 0.85);
+    --surface-solid: #ffffff;
+    --surface-2: rgba(18, 16, 14, 0.035);
+    --sidebar: #161310;
+    --border: rgba(168, 134, 45, 0.25);
+    --border-subtle: rgba(18, 16, 14, 0.08);
+    --text: #181615;
+    --muted: #6e685f;
+    --gold: #b8902c;
+    --gold-bright: #9a741c;
+    --gold-dark: #876312;
+    --gold-soft: rgba(201, 168, 76, 0.16);
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --glass-shadow: 0 8px 24px -4px rgba(18, 16, 14, 0.07);
+  }
+  body.light-mode header {
+    background: rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid rgba(18, 16, 14, 0.08);
+  }
+  body.light-mode .greeting-title,
+  body.light-mode .page-title,
+  body.light-mode .section-title,
+  body.light-mode .kpi-value,
+  body.light-mode .amount-neu,
+  body.light-mode .modal-title { color: #181615; }
+  body.light-mode .kpi-card.highlight {
+    background: linear-gradient(145deg, #1b1713 0%, #2b2319 100%);
+    border-color: #c9a84c;
+  }
+  body.light-mode .kpi-card.highlight .kpi-label { color: #d6c594; }
+  body.light-mode .kpi-card.highlight .kpi-value { color: #ebd07a; }
+  body.light-mode .kpi-card.highlight .kpi-sub { color: #b5ab9e; }
+  body.light-mode .kpi-card.kpi-green {
+    background: linear-gradient(145deg, rgba(220, 252, 231, 0.55) 0%, rgba(255, 255, 255, 0.92) 100%);
+    border-color: #bbf7d0;
+  }
+  body.light-mode .kpi-card.kpi-red {
+    background: linear-gradient(145deg, rgba(254, 226, 226, 0.55) 0%, rgba(255, 255, 255, 0.92) 100%);
+    border-color: #fecaca;
+  }
+  body.light-mode td { color: #1f1c19; }
+  body.light-mode tbody tr:hover { background: rgba(18, 16, 14, 0.025); }
+  body.light-mode input,
+  body.light-mode select,
+  body.light-mode textarea {
+    background: #ffffff;
+    border-color: #dfd9cc;
+    color: #181615;
+  }
+  body.light-mode select option { background: #ffffff; color: #181615; }
+  body.light-mode .pill {
+    background: #f1eee6;
+    border-color: #e2dcd0;
+    color: #181615;
+  }
+  body.light-mode .btn-outline {
+    background: #ffffff;
+    border-color: #dcd5c7;
+    color: #181615;
+  }
+  body.light-mode .btn-outline:hover {
+    background: #fbf6e8;
+    border-color: #c9a84c;
+    color: #181615;
+  }
+  body.light-mode .team-mini-card {
+    background: #faf8f3;
+    border-color: #e5dfd3;
+  }
+  body.light-mode .team-mini-card div[style*="color:#fff"] { color: #181615 !important; }
+  body.light-mode .glass-card div[style*="color:#fff"] { color: #181615 !important; }
+  body.light-mode .modal {
+    background: #ffffff;
+    border-color: #dfd9cc;
+  }
+  body.light-mode .field-label { color: #2b2723; }
+  body.light-mode .modal-actions { background: #f6f4ee; }
+  body.light-mode #ringProgressBg { stroke: rgba(18, 16, 14, 0.1) !important; }
+
+  /* ── REVENUE CHART & SPARKLINE ── */
+  .sparkline-wrap {
+    margin-top: 8px;
+    height: 30px;
+    width: 100%;
+  }
+  .chart-container {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .chart-bars-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    align-items: end;
+    height: 170px;
+    padding-top: 22px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .chart-day-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    position: relative;
+  }
+  .chart-bar-pair {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 130px;
+    width: 100%;
+    justify-content: center;
+  }
+  .chart-bar {
+    width: 18px;
+    max-width: 42%;
+    border-radius: 6px 6px 2px 2px;
+    transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s;
+    position: relative;
+    cursor: pointer;
+    min-height: 4px;
+  }
+  .chart-bar:hover { filter: brightness(1.18); }
+  .bar-recette {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+  }
+  .bar-depense {
+    background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+  }
+  .chart-day-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .chart-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #12100e;
+    color: #fff;
+    border: 1px solid var(--gold);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 20;
+    margin-bottom: 6px;
+  }
+  .chart-day-col:hover .chart-tooltip { opacity: 1; }
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
   }
 
 </style>
@@ -504,7 +771,7 @@
   <div class="login-card">
     <div class="login-logo">Z</div>
     <div class="login-title">ZELE COUTURE</div>
-    <div class="login-sub">Kalaban Coura • Gestion d'Atelier &amp; Mesures</div>
+    <div class="login-sub">Kalaban Coura • Maison Couture &amp; Mesures</div>
 
     <form onsubmit="event.preventDefault(); doLogin();">
       <div style="margin-bottom: 1rem;">
@@ -520,8 +787,6 @@
         Se connecter
       </button>
     </form>
-
-
   </div>
 </div>
 
@@ -558,9 +823,9 @@
       <div class="sidebar-footer">
         <div class="sidebar-box" id="sidebarBeneficeBox">
           <div style="font-size:10px; color:#b8b0a4; text-transform:uppercase; letter-spacing:0.08em;">Bénéfice Semaine</div>
-          <div id="sidebarBenefice" class="mono" style="font-size:1.15rem; font-weight:700; color:var(--gold); margin-top:4px;">0 XAF</div>
+          <div id="sidebarBenefice" class="mono" style="font-size:1.15rem; font-weight:700; color:var(--gold-bright); margin-top:4px;">0 XAF</div>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="logout()" style="width:100%; background:transparent; color:#d6d0c4; border-color:rgba(255,255,255,0.15);">Déconnexion</button>
+        <button class="btn btn-outline btn-sm" onclick="logout()" style="width:100%;">Déconnexion</button>
       </div>
     </aside>
 
@@ -572,10 +837,11 @@
           <div class="greeting-sub">Atelier ZELE COUTURE • Kalaban Coura, Rue 355, Porte 105</div>
         </div>
         <div class="header-pills">
-          <span class="pill pill-online" id="statusPill">● En ligne</span>
+          <span class="pill pill-online" id="statusPill">● En direct • Supabase</span>
           <span class="pill pill-gold" id="userRoleBadge">Admin</span>
           <span class="pill" id="headerDate">--</span>
-          <button class="btn btn-dark btn-sm" id="btnSync" onclick="syncData()">⟳ Synchroniser</button>
+          <button class="btn btn-outline btn-sm" id="btnThemeToggle" onclick="toggleTheme()" title="Changer de thème">☀️ Clair</button>
+          <button class="btn btn-gold btn-sm" id="btnSync" onclick="syncData()">⟳ Synchroniser</button>
         </div>
       </header>
 
@@ -584,60 +850,94 @@
         <div id="page-dashboard" class="page active">
           <div class="page-header">
             <div>
-              <div class="page-title">Tableau de bord</div>
-              <div class="page-sub" id="dashWeekLabel">Aperçu financier et activité de l'atelier</div>
+              <div class="page-title">ZELE COUTURE – Maison de Haute Couture</div>
+              <div class="page-sub" id="dashWeekLabel">Aperçu financier, progression d'atelier et performance équipe</div>
             </div>
             <input type="week" id="weekFilter" onchange="refreshDashboard()" style="width:auto;">
           </div>
 
           <div class="kpi-grid">
             <div class="kpi-card highlight" id="kpiCardBenefice">
-              <div class="kpi-label">Bénéfice Net</div>
+              <div class="kpi-label">↗ Bénéfice Net (Semaine)</div>
               <div class="kpi-value" id="kpiBenefice">0 XAF</div>
-              <div class="kpi-sub">Recettes − Dépenses</div>
+              <div class="sparkline-wrap" id="benefSparkline"></div>
+              <div class="kpi-sub">Recettes encaissées − Dépenses</div>
             </div>
-            <div class="kpi-card" id="kpiCardRecette">
-              <div class="kpi-label">Recettes (Encaissé)</div>
+            <div class="kpi-card kpi-green" id="kpiCardRecette">
+              <div class="kpi-label">▣ Recettes Encaissées</div>
               <div class="kpi-value amount-pos" id="kpiRecette">0 XAF</div>
-              <div class="kpi-sub">Paiements de la semaine</div>
+              <div class="kpi-sub">Paiements validés cette semaine</div>
             </div>
-            <div class="kpi-card" id="kpiCardDepenses">
-              <div class="kpi-label">Dépenses Totales</div>
+            <div class="kpi-card kpi-red" id="kpiCardDepenses">
+              <div class="kpi-label">↘ Dépenses Atelier</div>
               <div class="kpi-value amount-neg" id="kpiDepenses">0 XAF</div>
-              <div class="kpi-sub">Salaires + Autres frais</div>
+              <div class="kpi-sub">Salaires tailleurs + fournitures</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Commandes en cours</div>
-              <div class="kpi-value" id="kpiCommandes">0</div>
-              <div class="kpi-sub">En production</div>
+            <div class="kpi-card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div class="kpi-label">⊡ Commandes Actives</div>
+                <div class="kpi-value" id="kpiCommandes">0</div>
+                <div class="kpi-sub" id="ringSubText">0 actives / 0 livrées</div>
+              </div>
+              <div style="position:relative; width:72px; height:72px; flex-shrink:0;">
+                <svg width="72" height="72" viewBox="0 0 72 72" style="transform: rotate(-90deg);">
+                  <circle id="ringProgressBg" cx="36" cy="36" r="30" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="none"/>
+                  <circle id="ringProgressCircle" cx="36" cy="36" r="30" stroke="#d4b254" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="188.5" stroke-dashoffset="188.5" style="transition: stroke-dashoffset 0.6s ease;"/>
+                </svg>
+                <div id="ringPctText" class="mono" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--gold-bright);">0%</div>
+              </div>
             </div>
           </div>
 
-          
+          <!-- GRAPHIQUE REVENUS VS DEPENSES -->
+          <div class="section" id="dashChartSection">
+            <div class="section-head">
+              <span class="section-title">📊 Évolution Financière de la Semaine (Dim → Sam)</span>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background:#34d399;"></i>Recettes</span>
+                <span><i class="legend-dot" style="background:#f87171;"></i>Dépenses</span>
+              </div>
+            </div>
+            <div class="chart-container">
+              <div class="chart-bars-grid" id="weeklyRevenueChart"></div>
+            </div>
+          </div>
+
           <!-- ALERTES RENDEZ-VOUS -->
           <div class="section" id="dashAlertsSection" style="border-left: 4px solid var(--gold);">
             <div class="section-head">
-              <span class="section-title">⏰ Alertes Rendez-vous &amp; Retards</span>
+              <span class="section-title">⏰ Alertes Rendez-vous &amp; Livraisons Urgentes</span>
               <span class="badge badge-en-cours" id="alertCountBadge">0 alerte(s)</span>
             </div>
             <div id="dashAlertsBody" style="padding: 1rem 1.25rem;"></div>
           </div>
 
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
-            <div class="section">
+          <!-- SUIVI PRODUCTION & EQUIPE TAILLEURS -->
+          <div class="dash-split-grid" style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:1.5rem; margin-bottom:1.5rem;">
+            <div class="section" style="margin-bottom:0;">
               <div class="section-head">
-                <span class="section-title">Dernières commandes</span>
+                <span class="section-title">Suivi de Production &amp; Étapes Atelier</span>
                 <button class="btn btn-outline btn-sm" onclick="showPage('commandes')">Voir tout</button>
               </div>
               <div class="table-wrap" id="dashCommandes"></div>
             </div>
-            <div class="section" id="dashPaiementsSection">
+
+            <div class="section" style="margin-bottom:0;">
               <div class="section-head">
-                <span class="section-title">Paiements récents</span>
-                <button class="btn btn-outline btn-sm" onclick="showPage('paiements')">Voir tout</button>
+                <span class="section-title">Équipe &amp; Performance Tailleurs</span>
+                <button class="btn btn-outline btn-sm" onclick="showPage('tailleurs')">Gérer</button>
               </div>
-              <div class="table-wrap" id="dashPaiements"></div>
+              <div id="dashTeamCards" class="team-cards-row"></div>
             </div>
+          </div>
+
+          <!-- PAIEMENTS RECENTS -->
+          <div class="section" id="dashPaiementsSection">
+            <div class="section-head">
+              <span class="section-title">Derniers Encaissements</span>
+              <button class="btn btn-outline btn-sm" onclick="showPage('paiements')">Voir tout</button>
+            </div>
+            <div class="table-wrap" id="dashPaiements"></div>
           </div>
         </div>
 
@@ -738,17 +1038,20 @@
           </div>
         </div>
 
-        
         <!-- ÉQUIPE & BADGES TAILLEURS -->
         <div id="page-tailleurs" class="page">
           <div class="page-header">
             <div>
               <div class="page-title">Équipe &amp; Badges Tailleurs</div>
-              <div class="page-sub">Coordonnées, photos, matricules et génération de cartes professionnelles (ID Card PDF)</div>
+              <div class="page-sub">Fiches professionnelles, photos, matricules et cartes ID Card PDF</div>
             </div>
             <button class="btn btn-gold" onclick="openTailleurModal()">+ Ajouter un Tailleur</button>
           </div>
+
+          <div id="tailleursCardsGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:1.1rem; margin-bottom:1.5rem;"></div>
+
           <div class="section">
+            <div class="section-head"><span class="section-title">Registre Complet du Personnel</span></div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -829,22 +1132,22 @@
               <div class="page-title">Bilan Hebdomadaire</div>
               <div class="page-sub">Clôture financière par semaine</div>
             </div>
-            <div style="display:flex; gap:10px;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <input type="week" id="bilanWeek" onchange="renderBilan()" style="width:auto;">
               <button class="btn btn-outline" onclick="genererBilanHebdoPDF()">📄 Bilan Hebdomadaire PDF</button>
               <button class="btn btn-gold" onclick="cloturerSemaine()">✓ Clôturer cette semaine</button>
             </div>
           </div>
           <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
-            <div class="kpi-card">
+            <div class="kpi-card kpi-green">
               <div class="kpi-label">Recettes</div>
               <div class="kpi-value amount-pos" id="bilanRecette">0 XAF</div>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card kpi-red">
               <div class="kpi-label">Dépenses</div>
               <div class="kpi-value amount-neg" id="bilanDepenses">0 XAF</div>
             </div>
-            <div class="kpi-card highlight" id="kpiCardBenefice">
+            <div class="kpi-card highlight">
               <div class="kpi-label">Bénéfice Net</div>
               <div class="kpi-value" id="bilanBenefice">0 XAF</div>
             </div>
@@ -893,18 +1196,17 @@
   </div>
 </div>
 
-
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav id="mobileNav">
-    <div class="mob-item active" data-page="dashboard" onclick="showPage('dashboard', this)"><span class="mob-icon">◈</span>Accueil</div>
-    <div class="mob-item" data-page="clients" onclick="showPage('clients', this)"><span class="mob-icon">✦</span>Clients</div>
-    <div class="mob-item" data-page="commandes" onclick="showPage('commandes', this)"><span class="mob-icon">⊡</span>Commandes</div>
-    <div class="mob-item" data-page="paiements" onclick="showPage('paiements', this)"><span class="mob-icon">◎</span>Paiements</div>
-    <div class="mob-item" id="mobTailleursItem" data-page="tailleurs" onclick="showPage('tailleurs', this)"><span class="mob-icon">🪪</span>Équipe</div>
-    <div class="mob-item" id="mobInterneItem" data-page="interne" onclick="showPage('interne', this)"><span class="mob-icon">⚙</span>Atelier</div>
-    <div class="mob-item" id="mobSalairesItem" data-page="salaires" onclick="showPage('salaires', this)"><span class="mob-icon">⊛</span>Salaires</div>
-    <div class="mob-item" id="mobBilanItem" data-page="bilan" onclick="showPage('bilan', this)"><span class="mob-icon">◱</span>Bilan</div>
-  </nav>
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav id="mobileNav">
+  <div class="mob-item active" data-page="dashboard" onclick="showPage('dashboard', this)"><span class="mob-icon">◈</span>Accueil</div>
+  <div class="mob-item" data-page="clients" onclick="showPage('clients', this)"><span class="mob-icon">✦</span>Clients</div>
+  <div class="mob-item" data-page="commandes" onclick="showPage('commandes', this)"><span class="mob-icon">⊡</span>Commandes</div>
+  <div class="mob-item" data-page="paiements" onclick="showPage('paiements', this)"><span class="mob-icon">◎</span>Paiements</div>
+  <div class="mob-item" id="mobTailleursItem" data-page="tailleurs" onclick="showPage('tailleurs', this)"><span class="mob-icon">🪪</span>Équipe</div>
+  <div class="mob-item" id="mobInterneItem" data-page="interne" onclick="showPage('interne', this)"><span class="mob-icon">⚙</span>Atelier</div>
+  <div class="mob-item" id="mobSalairesItem" data-page="salaires" onclick="showPage('salaires', this)"><span class="mob-icon">⊛</span>Salaires</div>
+  <div class="mob-item" id="mobBilanItem" data-page="bilan" onclick="showPage('bilan', this)"><span class="mob-icon">◱</span>Bilan</div>
+</nav>
 
 <!-- ══════════ MODALS ══════════ -->
 <div class="modal-overlay" id="modalClient">
@@ -1450,22 +1752,32 @@ function setupPWA() {
     const appleIcon = document.getElementById('appleTouchIcon');
     if (appleIcon) appleIcon.href = iconUrl;
 
-    const manifest = {
-      name: 'ZELE COUTURE – Gestion d\'Atelier',
-      short_name: 'ZELE COUTURE',
-      start_url: '.',
-      display: 'standalone',
-      background_color: '#12100e',
-      theme_color: '#12100e',
-      icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
-    };
-    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-    const manEl = document.getElementById('pwaManifest');
-    if (manEl) manEl.href = URL.createObjectURL(blob);
+    // manifest.json is statically linked in <head> for universal Android/iOS/Mac support
   } catch (e) {}
 }
 
+function initTheme() {
+  const saved = localStorage.getItem('zele_theme') || 'dark';
+  if (saved === 'light') {
+    document.body.classList.add('light-mode');
+    const btn = document.getElementById('btnThemeToggle');
+    if (btn) btn.textContent = '🌙 Sombre';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', '#f6f4ee');
+  }
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light-mode');
+  localStorage.setItem('zele_theme', isLight ? 'light' : 'dark');
+  const btn = document.getElementById('btnThemeToggle');
+  if (btn) btn.textContent = isLight ? '🌙 Sombre' : '☀️ Clair';
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f6f4ee' : '#0f0d0b');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
   setupPWA();
   initSupabase();
   document.getElementById('cfgUrl').value = SUPABASE_URL;
@@ -1548,7 +1860,7 @@ function launchApp() {
   document.getElementById('greetingName').textContent = USER_ROLE === 'admin' ? 'Mme Cissé Mariam Traoré' : 'Équipe ZELE COUTURE';
 
   if (USER_ROLE !== 'admin') {
-    ['navTailleursItem', 'navInterneItem', 'navFinanceLabel', 'navSalairesItem', 'navBilanItem', 'navConfigLabel', 'navConfigItem', 'sidebarBeneficeBox', 'kpiCardBenefice', 'kpiCardRecette', 'kpiCardDepenses', 'dashPaiementsSection', 'mobTailleursItem', 'mobInterneItem', 'mobSalairesItem', 'mobBilanItem'].forEach(id => {
+    ['navTailleursItem', 'navInterneItem', 'navFinanceLabel', 'navSalairesItem', 'navBilanItem', 'navConfigLabel', 'navConfigItem', 'sidebarBeneficeBox', 'kpiCardBenefice', 'kpiCardRecette', 'kpiCardDepenses', 'dashChartSection', 'dashPaiementsSection', 'mobTailleursItem', 'mobInterneItem', 'mobSalairesItem', 'mobBilanItem'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
@@ -2308,6 +2620,33 @@ async function deleteTailleur(id) {
 }
 
 function renderTailleurs() {
+  const gridEl = document.getElementById('tailleursCardsGrid');
+  if (gridEl) {
+    gridEl.innerHTML = DB.tailleurs.map((t, idx) => {
+      const mat = t.matricule || ('TLR-' + String(idx + 1).padStart(4, '0'));
+      const totalPieces = DB.interne.filter(i => i.tailleur === t.nom_officiel).length;
+      const avatar = t.photo_url
+        ? `<img src="${t.photo_url}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2.5px solid var(--gold);box-shadow:0 4px 15px rgba(201,168,76,0.25);">`
+        : `<div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#241f19,#12100e);color:var(--gold);border:2.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;margin:0 auto;">${(t.nom_officiel||'Z')[0]}</div>`;
+      return `
+        <div class="glass-card" style="padding:1.25rem;text-align:center;position:relative;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <span class="mono" style="font-size:11px;color:var(--gold);font-weight:600;">${mat}</span>
+            <span class="status-chip chip-act">● Actif</span>
+          </div>
+          ${avatar}
+          <div style="font-size:15px;font-weight:700;color:#fff;margin-top:10px;letter-spacing:0.05em;">${t.nom_officiel}</div>
+          <div style="font-size:12px;color:var(--gold);margin-top:2px;">${t.specialite || 'Tailleur'}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">${t.telephone || 'Aucun numéro WhatsApp'} • ${totalPieces} pièce(s)</div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:1rem;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="genererBadgeTailleur('${t.id}')">🪪 Badge ID PDF</button>
+            <button class="btn btn-outline btn-sm" onclick="openTailleurModal('${t.id}')">✎ Éditer</button>
+            ${t.telephone ? `<button class="btn btn-whatsapp btn-sm" onclick="openWhatsApp('${t.telephone}', 'Bonjour ${t.nom_officiel}, voici votre carte professionnelle ZELE COUTURE.')">💬</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="deleteTailleur('${t.id}')">✕</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
   const tbody = document.getElementById('tailleursBody');
   if (!tbody) return;
   tbody.innerHTML = DB.tailleurs.map((t, idx) => {
@@ -2392,7 +2731,109 @@ function refreshDashboard() {
   document.getElementById('kpiDepenses').textContent = fmt(f.depenses);
   document.getElementById('kpiBenefice').textContent = fmt(f.benefice);
   document.getElementById('sidebarBenefice').textContent = fmt(f.benefice);
-  document.getElementById('kpiCommandes').textContent = DB.commandes.filter(c => c.statut === 'En_Cours').length;
+  const totalCmds = DB.commandes.length;
+  const doneCmds = DB.commandes.filter(c => c.statut === 'Terminé').length;
+  const activeCmds = DB.commandes.filter(c => c.statut === 'En_Cours').length;
+  const pctDone = totalCmds > 0 ? Math.round((doneCmds / totalCmds) * 100) : 0;
+
+  document.getElementById('kpiCommandes').textContent = activeCmds;
+  const ringText = document.getElementById('ringPctText');
+  const ringSub = document.getElementById('ringSubText');
+  const ringCircle = document.getElementById('ringProgressCircle');
+  if (ringText) ringText.textContent = pctDone + '%';
+  if (ringSub) ringSub.textContent = `${activeCmds} actives / ${doneCmds} livrées`;
+  if (ringCircle) {
+    const circumference = 2 * Math.PI * 30;
+    ringCircle.style.strokeDasharray = circumference;
+    ringCircle.style.strokeDashoffset = circumference - (pctDone / 100) * circumference;
+  }
+
+  // Render Team Performance Cards on Dashboard
+  const dashTeamEl = document.getElementById('dashTeamCards');
+  if (dashTeamEl) {
+    const { start, end } = getWeekRange(weekStr);
+    dashTeamEl.innerHTML = DB.tailleurs.map((t, idx) => {
+      const pieces = DB.interne.filter(i => i.tailleur === t.nom_officiel && inRange(i.dateCouture, start, end)).length;
+      const avatar = t.photo_url
+        ? `<img src="${t.photo_url}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">`
+        : `<div style="width:52px;height:52px;border-radius:50%;background:rgba(201,168,76,0.12);color:var(--gold);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin:0 auto;">${(t.nom_officiel||'Z')[0]}</div>`;
+      return `
+        <div class="team-mini-card">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+            <span class="status-chip ${pieces > 0 ? 'chip-prod' : 'chip-act'}">${pieces > 0 ? 'En production' : 'Actif'}</span>
+          </div>
+          ${avatar}
+          <div style="font-weight:700;font-size:13px;color:#fff;margin-top:8px;letter-spacing:0.04em;">${t.nom_officiel}</div>
+          <div style="font-size:11px;color:var(--gold);margin-top:2px;">${t.specialite || 'Maître Tailleur'}</div>
+          <div class="mono" style="font-size:11.5px;color:var(--muted);margin-top:6px;">${pieces} pièce(s) / sem.</div>
+          <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;">
+            <button class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:10.5px;" onclick="genererBadgeTailleur('${t.id}')">🪪 ID Card</button>
+            ${t.telephone ? `<button class="btn btn-whatsapp btn-sm" style="padding:4px 8px;font-size:10.5px;" onclick="openWhatsApp('${t.telephone}', 'Bonjour ${t.nom_officiel}, ici ZELE COUTURE.')">💬</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Graphique Revenus vs Dépenses (Dim -> Sam) + Sparkline Bénéfice
+  const chartEl = document.getElementById('weeklyRevenueChart');
+  const sparkEl = document.getElementById('benefSparkline');
+  if (chartEl || sparkEl) {
+    const { start } = getWeekRange(weekStr);
+    const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+    const dailyData = [];
+    for (let dIdx = 0; dIdx < 7; dIdx++) {
+      const cur = new Date(start);
+      cur.setDate(start.getDate() + dIdx);
+      const ymd = cur.toISOString().split('T')[0];
+      const rec = DB.paiements.filter(p => p.date === ymd).reduce((s, p) => s + p.montant, 0);
+      const dep = DB.interne.filter(i => i.dateCouture === ymd).reduce((s, i) => s + i.fraisTailleur + i.autresDepenses, 0);
+      dailyData.push({ label: dayNames[dIdx], date: ymd, rec, dep, net: rec - dep });
+    }
+    const maxVal = Math.max(1, ...dailyData.map(d => Math.max(d.rec, d.dep)));
+
+    if (chartEl) {
+      chartEl.innerHTML = dailyData.map(d => {
+        const hRec = d.rec > 0 ? Math.max(8, Math.round((d.rec / maxVal) * 124)) : 4;
+        const hDep = d.dep > 0 ? Math.max(8, Math.round((d.dep / maxVal) * 124)) : 4;
+        return `
+          <div class="chart-day-col">
+            <div class="chart-tooltip">
+              ${d.label} (${d.date.slice(5)})<br>
+              <span style="color:#34d399;">+ ${fmt(d.rec)}</span><br>
+              <span style="color:#f87171;">- ${fmt(d.dep)}</span>
+            </div>
+            <div class="chart-bar-pair">
+              <div class="chart-bar bar-recette" style="height:${hRec}px; opacity:${d.rec > 0 ? 1 : 0.22};"></div>
+              <div class="chart-bar bar-depense" style="height:${hDep}px; opacity:${d.dep > 0 ? 1 : 0.22};"></div>
+            </div>
+            <div class="chart-day-label">${d.label}</div>
+          </div>`;
+      }).join('');
+    }
+
+    if (sparkEl) {
+      const nets = dailyData.map(d => d.net);
+      const minN = Math.min(0, ...nets);
+      const maxN = Math.max(1, ...nets);
+      const span = Math.max(1, maxN - minN);
+      const pts = nets.map((v, idx) => {
+        const x = Math.round((idx / 6) * 200);
+        const y = Math.round(26 - ((v - minN) / span) * 22);
+        return `${x},${y}`;
+      }).join(' ');
+      sparkEl.innerHTML = `
+        <svg viewBox="0 0 200 30" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible;">
+          <defs>
+            <linearGradient id="goldSparkGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ebd07a" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#ebd07a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <polygon points="0,30 ${pts} 200,30" fill="url(#goldSparkGrad)"/>
+          <polyline points="${pts}" fill="none" stroke="#ebd07a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+    }
+  }
 
   // Alertes RDV & Retards
   const todayStr = new Date().toISOString().split('T')[0];
