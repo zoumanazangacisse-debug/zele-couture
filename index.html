@@ -864,7 +864,7 @@
               <div class="kpi-sub">Recettes encaissées − Dépenses</div>
             </div>
             <div class="kpi-card kpi-green" id="kpiCardRecette">
-              <div class="kpi-label"> Recettes Encaissées</div>
+              <div class="kpi-label">▣ Recettes Encaissées</div>
               <div class="kpi-value amount-pos" id="kpiRecette">0 XAF</div>
               <div class="kpi-sub">Paiements validés cette semaine</div>
             </div>
@@ -892,7 +892,7 @@
           <!-- GRAPHIQUE REVENUS VS DEPENSES -->
           <div class="section" id="dashChartSection">
             <div class="section-head">
-              <span class="section-title"> Évolution Financière de la Semaine (Dim → Sam)</span>
+              <span class="section-title">📊 Évolution Financière de la Semaine (Dim → Sam)</span>
               <div class="chart-legend">
                 <span><i class="legend-dot" style="background:#34d399;"></i>Recettes</span>
                 <span><i class="legend-dot" style="background:#f87171;"></i>Dépenses</span>
@@ -906,7 +906,7 @@
           <!-- ALERTES RENDEZ-VOUS -->
           <div class="section" id="dashAlertsSection" style="border-left: 4px solid var(--gold);">
             <div class="section-head">
-              <span class="section-title"> Alertes Rendez-vous &amp; Livraisons Urgentes</span>
+              <span class="section-title">⏰ Alertes Rendez-vous &amp; Livraisons Urgentes</span>
               <span class="badge badge-en-cours" id="alertCountBadge">0 alerte(s)</span>
             </div>
             <div id="dashAlertsBody" style="padding: 1rem 1.25rem;"></div>
@@ -1926,7 +1926,18 @@ async function syncData() {
     }));
 
     DB.bilans = bils.data || [];
-    if (tails.data) DB.tailleurs = tails.data;
+    if (tails.data) {
+      DB.tailleurs = tails.data.map(t => {
+        const key = (t.nom_officiel || '').toUpperCase();
+        return {
+          ...t,
+          photo_url: t.photo_url || localStorage.getItem('zele_photo_' + key) || null,
+          matricule: t.matricule || localStorage.getItem('zele_mat_' + key) || '',
+          specialite: t.specialite || localStorage.getItem('zele_spec_' + key) || 'Tailleur',
+          telephone: t.telephone || localStorage.getItem('zele_tel_' + key) || ''
+        };
+      });
+    }
 
     refreshAll();
     toast('✓ Synchronisé avec Supabase', 'success');
@@ -2578,6 +2589,16 @@ async function saveTailleur() {
     actif: true
   };
 
+  // Sauvegarde locale de secours (garantit l'affichage sur le Badge ID même si la colonne Supabase manque)
+  if (currentTailleurPhotoData) {
+    try { localStorage.setItem('zele_photo_' + nom_officiel, currentTailleurPhotoData); } catch (err) {}
+  } else {
+    localStorage.removeItem('zele_photo_' + nom_officiel);
+  }
+  if (matricule) localStorage.setItem('zele_mat_' + nom_officiel, matricule);
+  if (specialite) localStorage.setItem('zele_spec_' + nom_officiel, specialite);
+  if (telephone) localStorage.setItem('zele_tel_' + nom_officiel, telephone);
+
   if (IS_DEMO) {
     if (editId) {
       const idx = DB.tailleurs.findIndex(x => String(x.id) === String(editId));
@@ -2598,11 +2619,20 @@ async function saveTailleur() {
     res = await supabaseClient.from('tailleurs').insert([payload]);
   }
 
-  if (res.error) { toast('Erreur : ' + res.error.message, 'error'); return; }
-  if (telephone) localStorage.setItem('zele_tel_' + nom_officiel, telephone);
+  // Fallback si les nouvelles colonnes (photo_url, matricule, specialite) n'existent pas encore dans Supabase
+  if (res.error) {
+    const basicPayload = { nom_officiel, telephone };
+    if (editId) {
+      res = await supabaseClient.from('tailleurs').update(basicPayload).eq('id', editId);
+    } else {
+      res = await supabaseClient.from('tailleurs').insert([basicPayload]);
+    }
+    if (res.error) { toast('Erreur : ' + res.error.message, 'error'); return; }
+  }
+
   closeModal('modalTailleur');
   await syncData();
-  toast('✓ Fiche tailleur enregistrée', 'success');
+  toast('✓ Fiche tailleur et photo enregistrées', 'success');
 }
 
 async function deleteTailleur(id) {
@@ -2684,8 +2714,15 @@ async function genererBadgeTailleur(id) {
   document.getElementById('idCardTel').textContent = t.telephone || 'Atelier ZELE';
 
   const photoBox = document.getElementById('idCardPhotoBox');
-  if (t.photo_url) {
-    photoBox.innerHTML = `<img src="${t.photo_url}" style="width:100%; height:100%; object-fit:cover;">`;
+  const photoSrc = t.photo_url || localStorage.getItem('zele_photo_' + (t.nom_officiel || '').toUpperCase());
+  if (photoSrc) {
+    await new Promise((resolve) => {
+      const preImg = new Image();
+      preImg.onload = resolve;
+      preImg.onerror = resolve;
+      preImg.src = photoSrc;
+    });
+    photoBox.innerHTML = `<img src="${photoSrc}" style="width:84px; height:84px; border-radius:50%; object-fit:cover; display:block;">`;
   } else {
     photoBox.innerHTML = `<span style="color: #c9a84c; font-size: 32px; font-weight: 700; font-family: Georgia, serif;">${(t.nom_officiel || 'Z')[0]}</span>`;
   }
