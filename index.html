@@ -1634,7 +1634,7 @@
 </div>
 
 <!-- ══════════ TEMPLATE BADGE ID CARD PDF (CACHÉ) ══════════ -->
-<div style="display:none;">
+<div id="tailorIdCardWrapper" style="display:none;">
   <div id="tailorIdCardTemplate" style="width: 185mm; padding: 8mm; background: #ffffff; font-family: 'Inter', Arial, sans-serif; display: flex; gap: 10mm; justify-content: center;">
     <!-- RECTO DU BADGE -->
     <div style="width: 82mm; height: 122mm; background: linear-gradient(160deg, #161310 0%, #0d0b09 100%); border: 2px solid #c9a84c; border-radius: 12px; padding: 14px; color: #ffffff; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;">
@@ -2548,17 +2548,23 @@ function handleTailleurPhoto(e) {
   reader.onload = function(ev) {
     const img = new Image();
     img.onload = function() {
+      // Recadrage carré centré 240x240 (compatibilité parfaite avec PDF html2canvas sans déformation)
+      const size = 240;
       const canvas = document.createElement('canvas');
-      const maxDim = 240;
-      let w = img.width, h = img.height;
-      if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
-      else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
-      canvas.width = w;
-      canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      currentTailleurPhotoData = canvas.toDataURL('image/jpeg', 0.85);
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      currentTailleurPhotoData = canvas.toDataURL('image/jpeg', 0.88);
       document.getElementById('tlrPhotoPreview').src = currentTailleurPhotoData;
       document.getElementById('tlrPhotoPreviewWrap').style.display = 'flex';
+      toast('✓ Photo chargée — cliquez sur Enregistrer', 'success');
+    };
+    img.onerror = function() {
+      toast('Format image non supporté. Utilisez JPG ou PNG.', 'error');
     };
     img.src = ev.target.result;
   };
@@ -2722,7 +2728,7 @@ async function genererBadgeTailleur(id) {
       preImg.onerror = resolve;
       preImg.src = photoSrc;
     });
-    photoBox.innerHTML = `<img src="${photoSrc}" style="width:84px; height:84px; border-radius:50%; object-fit:cover; display:block;">`;
+    photoBox.innerHTML = `<img src="${photoSrc}" width="84" height="84" style="width:84px; height:84px; border-radius:50%; display:block;">`;
   } else {
     photoBox.innerHTML = `<span style="color: #c9a84c; font-size: 32px; font-weight: 700; font-family: Georgia, serif;">${(t.nom_officiel || 'Z')[0]}</span>`;
   }
@@ -2734,18 +2740,34 @@ async function genererBadgeTailleur(id) {
   }
 
   toast('⟳ Génération du Badge ID Card PDF...', '');
+  const wrapper = document.getElementById('tailorIdCardWrapper');
   const element = document.getElementById('tailorIdCardTemplate');
+  // Rendu hors-écran temporaire pour que Safari / iOS dessine bien la photo dans le PDF
+  if (wrapper) {
+    wrapper.style.display = 'block';
+    wrapper.style.position = 'fixed';
+    wrapper.style.left = '-10000px';
+    wrapper.style.top = '0';
+  }
+  await new Promise(r => setTimeout(r, 120));
   try {
     await html2pdf().set({
       margin: 5,
       filename: `Badge_ID_${mat}_${t.nom_officiel}.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
+      html2canvas: { scale: 2, useCORS: true, allowTaint: true },
       jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
     }).from(element).save();
     toast('✓ Badge ID Card téléchargé !', 'success');
   } catch (e) {
     toast('Erreur PDF : ' + e.message, 'error');
+  } finally {
+    if (wrapper) {
+      wrapper.style.display = 'none';
+      wrapper.style.position = '';
+      wrapper.style.left = '';
+      wrapper.style.top = '';
+    }
   }
 }
 
